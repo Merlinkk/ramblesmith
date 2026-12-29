@@ -1,0 +1,858 @@
+{
+ "state": "ready",
+ "placed": 1798585357505,
+ "book": {
+  "title": "The Damson Pot",
+  "blurb": "An old woman running a lighthouse that no one remembers is finding unexpected mail in the wash.",
+  "question": "Where did she get the goat?",
+  "words": 3595,
+  "ideas": [
+   {
+    "id": 1,
+    "text": "Odalys writes letters to ships that already sank",
+    "quote": "she writes letters to ships that already sank"
+   },
+   {
+    "id": 2,
+    "text": "She uses empty jam jars because she ran out of bottles and eats a lot of jam",
+    "quote": "she puts them in jam jars. She eats a lot of jam"
+   },
+   {
+    "id": 3,
+    "text": "The lighthouse light is fully automated from the mainland and she was supposed to leave years ago",
+    "quote": "it's all run from some office on the mainland. She's supposed to have left"
+   },
+   {
+    "id": 4,
+    "text": "A sunken ship writes back in a jam jar with a polite correction about the date",
+    "quote": "one night one of the ships writes back. In one of her own jam jars"
+   },
+   {
+    "id": 5,
+    "text": "Her goat is named Inspector and eats any letters left unattended",
+    "quote": "The goat's called Inspector. He eats the letters if she leaves them out"
+   },
+   {
+    "id": 6,
+    "text": "The clerk from the mainland office who is supposed to check on the light might be the one writing back",
+    "quote": "the guy at the office, the one who's meant to check on the light"
+   }
+  ],
+  "scenes": [
+   [
+    {
+     "text": "\"Drop the schooner, Inspector.\"",
+     "from": [
+      5
+     ]
+    },
+    {
+     "text": "Inspector kept his back teeth locked around the damp edge of the paper and sideways-stepped behind the coal scuttle. A corner of blue-lined writing pad hung out past his whiskers like a wet bandage. Odalys knelt on the linoleum with a wooden spoon in one hand and a dishcloth in the other, aiming for the ridge of his jaw.",
+     "from": [
+      5
+     ]
+    },
+    {
+     "text": "\"You had the *Beatrice* on Monday,\" she told him. \"You aren't having the *Halcyon* too. Give it here, you flat-eyed nuisance.\"",
+     "from": [
+      1,
+      5
+     ]
+    },
+    {
+     "text": "She wedged two fingers into the hinge of his mouth and pulled the soggy bottom half of the letter away. *Dear Captain Halvorsen*, it read, in neat upright ink, *the barograph dropped four millibars before tea, and the west roof leaked onto my biscuit tin.* Below the third line the blue ink had bled outward into grey feathered clouds, smelling faintly of sour goat spit and warm wet rag paper.",
+     "from": [
+      5
+     ]
+    },
+    {
+     "text": "\"Honestly,\" Odalys said, dropping the ruined sheet into the slop bucket. Inspector stood on his hind legs to sniff the rim, knocked his horns against the cupboard latch, and trotted off to chew a loose tassel on the hearthrug. Odalys went back to the table, where a fresh pot of bitter orange marmalade sat open beside her inkwell.",
+     "from": [
+      1,
+      2,
+      5
+     ]
+    },
+    {
+     "text": "She dug a spoon straight into the orange peel and ate two mouthfuls standing up. She didn't care for bitter orange, though it beat the rosehip jelly the depot had pushed on her back in what must have been November. If she wanted empty glass for the letters, she had to eat her way through the contents first, and she refused to scrape good preserves into the slop bucket where the gulls would get gout. Years back she had used green wine bottles and brown beer bottles, then tall vinegar flasks, then two medicine bottles left over from her chest cough. When every bottle on the rock had been packed off to the Atlantic, the jam jars were all that remained.",
+     "from": [
+      2
+     ]
+    },
+    {
+     "text": "She rinsed the clean damson jar from yesterday beside the kettle, squinting at the faint chip along its neck. That made four empty this week. By the stove stood a cardboard crate half-full of sticky spares, their lids stacked in a pie tin beside the matches—red-checked paper caps, tin twist-tops, and one stubborn screw-lid stamped with a faded purple plum.",
+     "from": [
+      2
+     ]
+    },
+    {
+     "text": "From under the pantry floor came the flat electric hum of the relay cabinet. It never varied, morning or dusk, just a sixty-cycle buzz that made the soup spoons vibrate faintly whenever she set them too close to the skirting board. Behind the louvered pantry vent a small green pilot lamp glowed steadily. Overhead, two floors up the timber stairwell, the automated beam clicked onto its night timer and swung cleanly around the glass room on a cable from the harbour office across the sound.",
+     "from": [
+      3
+     ]
+    },
+    {
+     "text": "Odalys pulled a fresh sheet from her pad and ignored the buzz. She glanced at the wall calendar pinned behind the boiler—a stiff curling square showing a watercolour fishing smack, stopped at March of a year she hadn't bothered to flip past—and began writing.",
+     "from": [
+      1,
+      3
+     ]
+    },
+    {
+     "text": "*Dear Captain of the SS Mary-Deare,*",
+     "from": [
+      1
+     ]
+    },
+    {
+     "text": "She scratched a fleck of dried peel off her cuff. Inspector had returned to rest his chin squarely on her boot, eyes half-shut, pretending he had never seen paper in his life. *I am sending this in the damson pot from Tuesday, as the plum jars have narrow mouths and crease the corners. The marmalade this quarter has been far too tart, almost soapy in the finish. My goat is well except for his habit of eating wool off the hearthrug. The wind is veering north-west by the feel of the hearth draft.*",
+     "from": [
+      1,
+      2,
+      5
+     ]
+    },
+    {
+     "text": "She sat still while ink dried along the nib. The kettle stopped steaming on the far ring.",
+     "from": [
+      1
+     ]
+    },
+    {
+     "text": "*I expect you know the evening I mean,* she wrote, smaller than the rest. *The ninth. I am very sorry about stepping down to the kettle before the glass fogged. If I had kept proper watch on the window you might have picked up the South Spit sooner. Please keep warm if you can. The mainland office runs the lamp quite bright now, though it hums terrible through the spoons.*",
+     "from": [
+      1
+     ]
+    },
+    {
+     "text": "She dusted blotting sand over the page, folded it down to fit the mouth of the jar, and pushed the waxed greaseproof disc snugly under the purple plum lid. Inspector lifted his nose from her boot. Odalys held the glass high over her shoulder until she cleared the porch door.",
+     "from": [
+      2,
+      5
+     ]
+    },
+    {
+     "text": "Outside, the iron steps of the east parapet were slick with mist. She leaned her hip against the cold pipe and dropped the jar straight through the dark hatch beside the rainwater gutter—the fast chute down to the rocks, where she liked to think the incoming swell caught the glass and spun it south past the breakwater.",
+     "from": []
+    },
+    {
+     "text": "Far below, out of sight in the mist, the jar landed with a dull ceramic *clink* against something solid. A second later, the tall white eye of the beacon directly above her head gave one brief hiccup, dimming to amber for half a turn before catching steady again.",
+     "from": [
+      3
+     ]
+    },
+    {
+     "text": "\"Cheap mainland wiring,\" Odalys muttered, and went back inside to latch the biscuit tin.",
+     "from": [
+      3
+     ]
+    }
+   ],
+   [
+    {
+     "text": "At low tide the next morning she took the willow basket down to the south crevice to hunt for dry spar wood. Inspector came too, leaping boulder to boulder with his front legs tucked stiff and his ears streaming sideways.",
+     "from": []
+    },
+    {
+     "text": "Odalys reached the narrow shelf beside the concrete pipe—the wet notch where the tide always washed up corks, lengths of blue nylon twine, and the odd ruined oilskin glove—and stopped dead with her boot raised.",
+     "from": [
+      4
+     ]
+    },
+    {
+     "text": "Sitting dry behind a hump of grey barnacles was a squat glass jam jar. She recognized the chipped lip immediately, and the faded purple plum lid screwed tight across its neck.",
+     "from": [
+      2,
+      4
+     ]
+    },
+    {
+     "text": "\"Wait a minute,\" she said aloud. Inspector trotted past her skirt to lick salt off the concrete slab.",
+     "from": []
+    },
+    {
+     "text": "She turned the jar slowly between her mittens. No wax left on the rim, no weed inside. Through the glass she could see a neat square of stiff yellow paper—the sort offices used for carbon receipts or phone slips—folded crisply in half.",
+     "from": [
+      4
+     ]
+    },
+    {
+     "text": "Odalys sat down on an overturned crate, wedged the jar between her knees, and twisted the lid off with both wrists. Her thumbs smelled faintly of damson. She shook the yellow slip onto her palm, unfolded it well clear of Inspector's nose, and tipped it toward the pale sky.",
+     "from": [
+      4
+     ]
+    },
+    {
+     "text": "Someone had written across it in neat, sharp blue ballpoint.",
+     "from": [
+      4
+     ]
+    },
+    {
+     "text": "*Dear Madam,*",
+     "from": [
+      4
+     ]
+    },
+    {
+     "text": "*With respect, the SS Mary-Deare was not lost in the gale on the ninth. Records show she foundered on the tenth. Please amend your files accordingly. Also, your jar cap was barely tightened.*",
+     "from": [
+      4
+     ]
+    },
+    {
+     "text": "Odalys read it again, mouthing the words around the wind. Beside her boots, Inspector snorted wetly at a kelp pod.",
+     "from": [
+      4
+     ]
+    },
+    {
+     "text": "\"Well,\" Odalys said to him. \"Of all the cheek.\"",
+     "from": [
+      4
+     ]
+    },
+    {
+     "text": "She turned the slip over, looking for a signature, a harbour stamp, a hull number. Nothing on the reverse except a faint brown ring shaped like a teacup. She climbed straight back up the iron steps, forgetting the willow basket entirely, and laid the yellow square flat on the kitchen table.",
+     "from": []
+    },
+    {
+     "text": "From the sideboard she pulled her grease-stained station ledger, its cloth spine chewed pale around the corners. She flipped past thirty years of paraffin tins, wind vectors, and painted rail repairs until she hit the smudged section near the back—the winter she had stopped writing down the month because the depot stopped sending almanacs.",
+     "from": [
+      1,
+      4
+     ]
+    },
+    {
+     "text": "\"It was the ninth,\" she told the stove, jabbing her thumbnail against a blotched pencil mark by the binding. \"Right here. 'Heavy squall, visibility poor, tea towel caught on grate.' I burnt my wrist pulling that striped towel off the stove.\"",
+     "from": [
+      1,
+      4
+     ]
+    },
+    {
+     "text": "Inspector hopped onto a wooden chair, peered across the oilcloth, and closed his upper lip gently over the corner of the yellow slip.",
+     "from": [
+      4,
+      5
+     ]
+    },
+    {
+     "text": "\"No you don't.\" She snatched it back just before his molars met, stuck it inside an empty gooseberry pot for safekeeping, and pulled her pad out. \"Look at this handwriting. Tidy little clerk's loops. No sea captain writes 'with respect' twice in two sentences.\"",
+     "from": [
+      4,
+      5
+     ]
+    },
+    {
+     "text": "She uncapped her pen and started briskly. *Dear Captain, or Whoever Has Taken Over the Ship's Correspondence,* she wrote. *I thank you for your note, though I am quite sure the squall struck on the ninth. My left thumb still stiffens when the barometer hits that mark, and I burnt an entire striped towel the same evening. As for the plum lid, the threads have been sticky since the depot shipped cracked cartons last spring.*",
+     "from": [
+      1,
+      2,
+      4
+     ]
+    },
+    {
+     "text": "She stepped across to check the kettle. When she turned around, Inspector had his front hooves planted squarely on the oilcloth and half the fresh letter tucked under his tongue.",
+     "from": [
+      4,
+      5
+     ]
+    },
+    {
+     "text": "\"Inspector!\"",
+     "from": [
+      5
+     ]
+    },
+    {
+     "text": "He swallowed fast and stepped backward off the chair, leaving two clean ink streaks across the wood.",
+     "from": []
+    },
+    {
+     "text": "\"Right,\" Odalys said grimly, pulling the second jar of bitter orange off the rack and reaching for a spoon. She wedged a bread knife under the tin lid to break the seal, scoring two jagged grooves across the painted metal. \"You're sleeping in the coal shed tonight.\"",
+     "from": [
+      2,
+      5
+     ]
+    }
+   ],
+   [
+    {
+     "text": "Four days later, while she was boiling potato peelings for Inspector's mash, the low thrum of an outboard drifted around the west wall.",
+     "from": [
+      6
+     ]
+    },
+    {
+     "text": "Through the salt-hazed window over the sink she spotted a grey rigid inflatable bumping beside the iron ladder at the west landing. A man in a shiny yellow waterproof jacket climbed out with a black canvas satchel and an aluminum clipboard, trousers already soaked dark to the calves.",
+     "from": []
+    },
+    {
+     "text": "Odalys opened the porch door just as he reached the top concrete step, puffing through his nose. He looked to be about forty, with damp ginger eyebrows and a thermos sticking out of his pocket. When he saw her standing by the jam crates, his rubber boot skidded back two inches on the lichen.",
+     "from": [
+      3,
+      6
+     ]
+    },
+    {
+     "text": "\"Oh,\" he said. \"Christ.\"",
+     "from": [
+      6
+     ]
+    },
+    {
+     "text": "\"Mind the lip by the mat,\" Odalys told him. \"The wood's soft there. Are you the new driver from the stores boat?\"",
+     "from": []
+    },
+    {
+     "text": "He flipped through two wet laminated sheets on his clipboard and looked back up at her doorway. \"No. I'm—Trevor. From Maritime Aids. Mainland desk. I came out about the sump alarm on the east culvert.\"",
+     "from": [
+      6
+     ]
+    },
+    {
+     "text": "\"There's nothing wrong with the culvert,\" Odalys said firmly. \"Come in out of the draft, you'll soak the doorframe. If you've got another crate of that bitter orange down on the jetty, you can throw it straight in the bay.\"",
+     "from": [
+      3
+     ]
+    },
+    {
+     "text": "Trevor stepped across the mat carefully, clutching his clipboard against his chest. His eyes jumped from the ancient stove to the March calendar behind the boiler, then lingered on the windowsill where fourteen rinsed jam jars stood upside down drying on a folded sack.",
+     "from": [
+      6
+     ]
+    },
+    {
+     "text": "\"You're living here,\" he said. It didn't sound much like a question.",
+     "from": [
+      3,
+      6
+     ]
+    },
+    {
+     "text": "\"Well, I'm hardly renting,\" Odalys said, pouring hot water into a chipped mug without asking. \"Milk's off. Have it black. You've got mud on your lanyard.\"",
+     "from": [
+      3
+     ]
+    },
+    {
+     "text": "Trevor took the mug to warm his fingers, though he didn't drink. \"Actually, tea brings on the reflux. Sorry.\" He glanced down toward the baseboard where the cabinet buzzed beneath the floorboards. \"Ma'am. East Rock was decommissioned. Fully automated. We've had this listed as unmanned since—well, long before I started in Compliance.\"",
+     "from": [
+      3,
+      6
+     ]
+    },
+    {
+     "text": "\"Then nobody told the grocer,\" Odalys said cheerfully. \"They still sling a wooden box onto the lower step every second Thursday. Half of it's marmalade nobody asked for. Inspector, leave the man's strap alone.\"",
+     "from": [
+      2,
+      5
+     ]
+    },
+    {
+     "text": "Inspector had emerged quietly from beneath the table and was methodically chewing the corner of Trevor's laminated sheet. Trevor jumped sideways, slopping tea across his sleeve.",
+     "from": [
+      5,
+      6
+     ]
+    },
+    {
+     "text": "\"That's a goat,\" he said.",
+     "from": [
+      5
+     ]
+    },
+    {
+     "text": "\"Obviously it's a goat. What did you think he was, a postman?\" Odalys smacked Inspector's haunches gently with the dishtowel. \"Go on out to the coal shed. Stop eating the mainland's things.\"",
+     "from": [
+      5
+     ]
+    },
+    {
+     "text": "Inspector backed under the table, fixing his pale eye on a yellow waterproof notepad poking out of Trevor's breast pocket. Trevor slowly zipped his jacket higher over it and ticked a box on his clipboard with a stubby black felt-tip.",
+     "from": [
+      5,
+      6
+     ]
+    },
+    {
+     "text": "\"We've been logging intermittent pump trips down in the south drain since Tuesday,\" he said, talking faster now. \"Little blocks of glass. Mostly jam jars, actually. Weird sort of thing to catch in an automated sump float.\" He set the full mug down near the gooseberry pot, keeping his eyes fixed on the cracked plaster wall. \"You wouldn't happen to know how jars get down the rainwater chute?\"",
+     "from": [
+      3,
+      6
+     ]
+    },
+    {
+     "text": "\"The rain washes them off the rails,\" Odalys lied smoothly. \"Old rubbish from the previous keeper. Terrible man, drank cider all afternoon.\"",
+     "from": []
+    },
+    {
+     "text": "\"Right,\" Trevor murmured. He glanced again at the drying row on the windowsill. \"You go through a lot of preserves.\"",
+     "from": [
+      6
+     ]
+    },
+    {
+     "text": "\"Damson's the only decent one left,\" she said sharply. \"They put too much rind in the orange. Like chewing painted cardboard.\" She reached behind him for a heavy sealed jar of apricot jam and shoved it into his damp palm before he could dodge. \"Take this back with you. I'm sick of staring at it.\"",
+     "from": [
+      2
+     ]
+    },
+    {
+     "text": "Trevor blinked down at the foil cap, ginger eyebrows knitting together.",
+     "from": [
+      6
+     ]
+    },
+    {
+     "text": "\"While you're here,\" Odalys added, trying to sound entirely careless, \"tell whoever reads the old wreck files at your office to stop slipping yellow phone notes down the drains. The *Mary-Deare* struck the Spit on the ninth, not the tenth.\"",
+     "from": [
+      4,
+      6
+     ]
+    },
+    {
+     "text": "Trevor stared at her for a full three seconds. \"What yellow notes?\"",
+     "from": [
+      6
+     ]
+    },
+    {
+     "text": "\"You know,\" Odalys said, nodding at his zipped pocket. \"Blue ballpoint. Neat little loops.\"",
+     "from": [
+      4,
+      6
+     ]
+    },
+    {
+     "text": "He unzipped his jacket an inch, pulled out a grid-ruled weather pad—completely blank—and showed it to her. \"Standard issue. And I just do sump switches and battery banks, ma'am. Nobody in Compliance touches the wreck archive. Half the basement flooded back in '08.\"",
+     "from": [
+      6
+     ]
+    },
+    {
+     "text": "He looked genuinely unsettled now, tucking the apricot jar beside his spanners. \"I have to file an occupancy report on Monday,\" he said quietly, his hand on the latch. \"There's paperwork nobody's printed in years. Keep the goat away from the yellow junction box by the gate, would you? Those wires aren't insulated properly.\"",
+     "from": [
+      3,
+      6
+     ]
+    },
+    {
+     "text": "She bolted the door behind him and leaned her forehead against the painted wood until she heard the outboard cough once and fade around the west rocks.",
+     "from": []
+    }
+   ],
+   [
+    {
+     "text": "That night, the mist pressed damp grey rings against the kitchen glass. Odalys worked without the lamp, writing by the pale amber slant from the dome two floors overhead on the last dry sheet in her pad.",
+     "from": [
+      1
+     ]
+    },
+    {
+     "text": "*Dear Captain of the SS Mary-Deare,* she wrote.",
+     "from": [
+      1
+     ]
+    },
+    {
+     "text": "*This will be the last jar for a bit. I gave the apricot to a young man from the office today, though I suspect he knows very little about ships or drains. He stood in my doorway dripping rain on the lino and talking about paperwork.*",
+     "from": [
+      1,
+      2
+     ]
+    },
+    {
+     "text": "Inspector slept flat beside the warm flue pipe, one ear flopped across his eyes. Under her slippers, the flat cabinet hum went on without missing a half-second.",
+     "from": [
+      1,
+      3,
+      5
+     ]
+    },
+    {
+     "text": "*I meant to pack up when the furniture barge came round,* she wrote slowly. *The depot men took the sideboard and the brass candlesticks, then left the crates of jam because the rope snapped halfway down the ladder. I went to fetch Inspector from the coal shed and they blew the whistle and steamed straight off. It seemed easier to finish the jam than ask them to turn around. My knees were already poor on the iron steps.*",
+     "from": [
+      1,
+      3
+     ]
+    },
+    {
+     "text": "She tapped the pen gently against the inkwell. A small blue drop landed beside the word *jam*.",
+     "from": [
+      1,
+      3
+     ]
+    },
+    {
+     "text": "*The calendar behind the boiler says March,* she wrote. *I don't think it's March. The rhubarb is down too low for March. I keep meaning to ask the grocer for a new one, though I haven't seen the grocer himself since—well, I can't rightly recall.*",
+     "from": [
+      1
+     ]
+    },
+    {
+     "text": "*I still think it was the ninth,* she added along the bottom edge. *The South Spit isn't half a mile off my ladder, and when I looked back up through the steam from that burnt striped towel there was nothing on the water at all. Just black all the way out to the Spit. I'm sorry for stepping down to boil water. There ought to have been somebody watching the glass.*",
+     "from": [
+      1
+     ]
+    },
+    {
+     "text": "She folded the letter tight, tucked it into the empty bitter orange jar, and screwed down the tin lid with the two bread-knife grooves. Out on the damp iron steps she dropped the jar squarely down the east chute hatch and braced one hand against the cold pipe.",
+     "from": [
+      1,
+      2
+     ]
+    },
+    {
+     "text": "Four seconds later came the small, dull *clink* far below. Directly over her head, the great white beam hesitated for half a turn, stuttered amber, and swung steadily back out over the channel.",
+     "from": [
+      3
+     ]
+    }
+   ],
+   [
+    {
+     "text": "At low tide the sky sat low and white over the breakwater. Odalys picked her way down the slick rock steps toward the south crevice, Inspector trotting ahead along the rim of the tide pools.",
+     "from": []
+    },
+    {
+     "text": "The weed curtain hanging from the mouth of the rusted outfall pipe had pulled sideways in the dead slack water. For the first time, Odalys bent her stiff knees and squinted straight up inside the dark iron throat beneath the cottage.",
+     "from": []
+    },
+    {
+     "text": "Cold morning light reached six feet down the barrel. Wedged behind an iron grill bar welded shut with orange rust and thick grey barnacles sat a green wine bottle, crusted opaque with pale salt. Beside it lay two small amber flasks from her old chest cough and a tall vinegar neck tangled up in blue nylon rope. Packed farther back where the pipe climbed straight toward the east chute hatch were dozens of clouded jam jars—shelf after shelf of them, jammed hard in dark gravel. Tin twist-tops furred green with verdigris. Red-checked paper caps softened to wet ash. Through the salt-filmed glass she could see curled white folds of her own writing pad, lying wet and pale like drowned moths.",
+     "from": [
+      1,
+      2
+     ]
+    },
+    {
+     "text": "She stayed crouched there through two slow turns of the swell. Each time the tide crept in, it lifted the gravel a fraction and rattled every jar gently against the rusted bar, then sucked back out over the shingle and left them settled again. Up the cliff face, straight as a plumb line, ran the wet rust streak dropping directly from the hatch beside her parapet rail.",
+     "from": []
+    },
+    {
+     "text": "None of them had ever left the rock.",
+     "from": []
+    },
+    {
+     "text": "Odalys straightened up slowly, her wet knees aching. Passing the lower jetty iron ladder on her way back toward the steps, she caught the faint whiff of outboard petrol on the still air and noticed a fresh dark tyre-rub on the wet concrete landing. Clipped to the top iron rung with a wooden clothes-peg hung a clear plastic zip-bag.",
+     "from": []
+    },
+    {
+     "text": "Inside was a stiff rectangle of grey mainland stationery stamped diagonally in faded red ink: **NOTICE OF DECOMMISSIONING AND VACATION OF PREMISES.** In the small grey box at the top right corner stood the printed date and year—long past the March hanging behind her boiler. Folded behind it lay a sheet of white office letterhead scribbled over in Trevor's fat black felt-tip.",
+     "from": [
+      3,
+      6
+     ]
+    },
+    {
+     "text": "*To the Occupant, East Rock,*",
+     "from": [
+      3,
+      6
+     ]
+    },
+    {
+     "text": "*Notice attached per procedure. Sorry I didn't say straight out on Tuesday. Launch comes Thursday 09:00 weather permitting. (Bring the goat.) Thanks for the apricot; I'm keeping the jar as offered.*",
+     "from": [
+      3,
+      6
+     ]
+    },
+    {
+     "text": "*I checked the harbour archive after work on a hunch about that ship you mentioned. The SS Mary-Deare went down off the South Spit, half a mile below your steps, at 04:15 on the tenth. Station log says East Rock beam held clear all night. P.S. I still don't know what you meant about yellow slips. —T. Miller.*",
+     "from": [
+      1,
+      3,
+      6
+     ]
+    },
+    {
+     "text": "Behind her heel, back toward the south crevice, came a small, dry glass *clink* against stone.",
+     "from": []
+    },
+    {
+     "text": "Inspector's ears snapped upright and he trotted straight back past her boots.",
+     "from": [
+      5
+     ]
+    },
+    {
+     "text": "Sitting dry behind the hump of grey barnacles—clear outside the rusted, barnacle-welded grate—was an empty bitter orange jar. Its tin twist-top bore two jagged grooves across the paint where she had levered it open with a bread knife.",
+     "from": [
+      2,
+      4
+     ]
+    },
+    {
+     "text": "Odalys stepped carefully back over the wet shingle, set Trevor's grey Notice down on her knee, and twisted the grooved lid off with both wrists. Inside lay a crisp square of stiff yellow paper, folded neatly in half, bearing a faint brown ring shaped like a teacup on its reverse.",
+     "from": [
+      2,
+      4
+     ]
+    },
+    {
+     "text": "*Dear Madam,*",
+     "from": [
+      1,
+      4
+     ]
+    },
+    {
+     "text": "*As noted previously, the SS Mary-Deare foundered off the South Spit at 04:15 on the tenth, less than half a mile below your ladder. Your beam held clear through the fog, and the kettle had nothing to do with it.*",
+     "from": [
+      1,
+      4
+     ]
+    },
+    {
+     "text": "*Also, the blue ink blot beside the word \"jam\" smudged the line beneath it. Your lid seal has improved considerably, though your calendar remains badly out of date.*",
+     "from": [
+      1,
+      2,
+      4
+     ]
+    },
+    {
+     "text": "Inspector trotted up beside her knee, lowered his damp nose past the yellow slip, and clamped his back teeth squarely around the stamped red corner of the Notice of Decommissioning.",
+     "from": [
+      5
+     ]
+    },
+    {
+     "text": "Before Odalys could grab his collar he stepped sideways off the crate and trotted smartly up the iron steps toward the cottage, the grey official sheet hanging out past his whiskers like a wet bandage.",
+     "from": [
+      3,
+      5
+     ]
+    },
+    {
+     "text": "Behind her, the next thin wash of tide slipped inside the rusted pipe and dragged back out across the shingle, rattling all the cloudy old jars of damson against the iron grate.",
+     "from": [
+      2,
+      4
+     ]
+    }
+   ]
+  ],
+  "mutter": "Jam jars and goats. People stay up too late talking to themselves.",
+  "version": 2,
+  "passed": true,
+  "tape": {
+   "bubbles": [
+    {
+     "event": 0,
+     "who": "smith",
+     "line": "Old woman living in a dead light throwing jam into the sea.",
+     "spoils": false
+    },
+    {
+     "event": 1,
+     "who": "smith",
+     "line": "A goat that eats paper. Magnificent. Give me more sheep-like nuisances.",
+     "spoils": false
+    },
+    {
+     "event": 2,
+     "who": "smith",
+     "line": "I've got three shapes in the coals. Pick one, boss.",
+     "spoils": false
+    },
+    {
+     "event": 3,
+     "who": "foreman",
+     "line": "Drop the beast's perspective. It's a fable now, not a life.",
+     "spoils": false
+    },
+    {
+     "event": 4,
+     "who": "foreman",
+     "line": "No time-travel machinery. Keep her feet in the damp grease.",
+     "spoils": false
+    },
+    {
+     "event": 5,
+     "who": "smith",
+     "line": "The Jam-Jar Oracle it is. Forty years of bad aim.",
+     "spoils": false
+    },
+    {
+     "event": 7,
+     "who": "foreman",
+     "line": "Trevor writes back. A simple mainland ghost in the machine.",
+     "spoils": true
+    },
+    {
+     "event": 8,
+     "who": "foreman",
+     "line": "Too sweet. The drainpipe needs to swallow the sentiment.",
+     "spoils": false
+    },
+    {
+     "event": 9,
+     "who": "smith",
+     "line": "Back to the coals. Let's make the pipe a dead end.",
+     "spoils": false
+    },
+    {
+     "event": 10,
+     "who": "foreman",
+     "line": "Trevor visits, sees nothing, helps her drown in jam.",
+     "spoils": true
+    },
+    {
+     "event": 11,
+     "who": "foreman",
+     "line": "The impossible reply redeems the whole dreary rock. Pass.",
+     "spoils": false
+    },
+    {
+     "event": 12,
+     "who": "smith",
+     "line": "Mended the seams. The jam jars don't rattle quite so loud.",
+     "spoils": false
+    },
+    {
+     "event": 13,
+     "who": "smith",
+     "line": "Finished. Now for the floor.",
+     "spoils": false
+    }
+   ],
+   "antic": "nap",
+   "report": "The old woman stays in the dark with her jars."
+  },
+  "ramble": "Okay, um, so there's this lighthouse keeper, right, her name's Odalys, and every night she writes letters to ships that already sank. Like proper letters. Dear Captain, the weather's been awful, that kind of thing. And she puts them in, uh, not bottles, she ran out of bottles, she puts them in jam jars. She eats a lot of jam. There's a whole thing about the jam.\n\nAnd the light doesn't even matter any more, like it's automatic, it's all run from some office on the mainland. She's supposed to have left. Like years ago. Nobody noticed she didn't.\n\nAnd then one night one of the ships writes back. In one of her own jam jars. And it's really polite. And it's, like, correcting her. It says no, we weren't lost in the storm on the ninth, it was the tenth, please fix your records.\n\nI don't know who's writing it. I haven't worked that out. Maybe it's somebody messing with her? Or maybe it's her brother, no, not her brother, the guy at the office, the one who's meant to check on the light. I don't know.\n\nOh and she's got a goat. The goat's called Inspector. He eats the letters if she leaves them out.\n\nI want it to be funny but then sort of get you. Like you don't notice it getting sad until it already is. That's it. That's all I've got.",
+  "night": [
+   {
+    "n": 0,
+    "at": 1798585357505,
+    "who": "smith",
+    "type": "woke",
+    "say": "Starts work on the ramble.",
+    "words": 236
+   },
+   {
+    "n": 1,
+    "at": 1798585363146,
+    "who": "smith",
+    "type": "listened",
+    "say": "Pulls 6 ideas out of the ramble.",
+    "model": "gemini/gemini-3.5-flash-lite"
+   },
+   {
+    "n": 2,
+    "at": 1798585383578,
+    "who": "smith",
+    "type": "planned",
+    "say": "Heats up three plans: The Jam-Jar Oracle; The Inspector's Audit; The Clerk of Sunken Things.",
+    "model": "gemini/gemini-3-flash-preview"
+   },
+   {
+    "n": 3,
+    "at": 1798585407825,
+    "who": "foreman",
+    "type": "binned",
+    "say": "Bins \"The Inspector's Audit\". Telling the narrative through the goat reduces a melancholic human story to an absurd joke about digested mail.",
+    "model": "gemini/gemini-3.6-flash"
+   },
+   {
+    "n": 4,
+    "at": 1798585407826,
+    "who": "foreman",
+    "type": "binned",
+    "say": "Bins \"The Clerk of Sunken Things\". Focusing on the bureaucrat trades Odalys's emotional story for a convoluted sci-fi twist about time-bending lighthouses.",
+    "model": "gemini/gemini-3.6-flash"
+   },
+   {
+    "n": 5,
+    "at": 1798585407827,
+    "who": "foreman",
+    "type": "kept",
+    "say": "Keeps \"The Jam-Jar Oracle\". It anchors the story in Odalys's forty-year guilt, turning her desperate ritual into a cold mechanical error.",
+    "model": "gemini/gemini-3.6-flash"
+   },
+   {
+    "n": 6,
+    "at": 1798585594553,
+    "who": "smith",
+    "type": "drafted",
+    "say": "Finishes draft 1, 3793 words.",
+    "words": 3793,
+    "version": 1,
+    "model": "gemini/gemini-4-helium"
+   },
+   {
+    "n": 7,
+    "at": 1798585662160,
+    "who": "foreman",
+    "type": "guessed",
+    "say": "Reads the first part only, and guesses: Trevor reveals he is the 'clerk' who found her jars in the automated intake and wrote the reply out of curiosity. He decides to leave her off the official report, choosing to maintain the correspondence and her quiet squatting rather than dismantle the last human element of the rock.",
+    "version": 1,
+    "model": "gemini/gemini-3-flash-preview"
+   },
+   {
+    "n": 8,
+    "at": 1798585676132,
+    "who": "foreman",
+    "type": "rejected",
+    "say": "A predictable mercy, but the mechanics of the drainpipe save it from being mere sentiment.",
+    "version": 1,
+    "model": "gemini/gemini-3-flash-preview"
+   },
+   {
+    "n": 9,
+    "at": 1798585826641,
+    "who": "smith",
+    "type": "rewrote",
+    "say": "Puts it back in the fire. Draft 2, 3616 words.",
+    "words": 3616,
+    "version": 2,
+    "model": "gemini/gemini-4-helium"
+   },
+   {
+    "n": 10,
+    "at": 1798585839516,
+    "who": "foreman",
+    "type": "guessed",
+    "say": "Reads the first part only, and guesses: Trevor realizes the 'sump alarm' was triggered by the jam jars he has been fishing out and answering from his desk on the mainland. He chooses to report the station as empty and functional, leaving Odalys to her routine while ensuring the automated supply drops continue to include better jam.",
+    "version": 2,
+    "model": "gemini/gemini-3-flash-preview"
+   },
+   {
+    "n": 11,
+    "at": 1798585854705,
+    "who": "foreman",
+    "type": "passed",
+    "say": "The impossible reply is a sharp pivot that saves the story from being merely a study of isolation.",
+    "version": 2,
+    "model": "gemini/gemini-3-flash-preview"
+   },
+   {
+    "n": 12,
+    "at": 1798585939645,
+    "who": "smith",
+    "type": "mended",
+    "say": "Mends 3 small things the Foreman pointed at.",
+    "model": "gemini/gemini-4-helium"
+   },
+   {
+    "n": 13,
+    "at": 1798585943907,
+    "who": "smith",
+    "type": "finished",
+    "say": "Finishes \"The Damson Pot\" with draft 2.",
+    "version": 2,
+    "model": "gemini/gemini-3.5-flash-lite"
+   },
+   {
+    "n": 14,
+    "at": 1798585948073,
+    "who": "smith",
+    "type": "slept",
+    "say": "Nothing left to do. Asleep."
+   }
+  ]
+ }
+}

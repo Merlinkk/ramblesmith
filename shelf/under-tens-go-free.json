@@ -1,0 +1,693 @@
+{
+ "state": "ready",
+ "placed": 1798576039657,
+ "note": "This was a trial run, before he had a mind of his own. Claude played both parts, so the times below are squashed together.",
+ "book": {
+  "title": "Under-Tens Go Free",
+  "blurb": "Isa sells tickets for a ferry that won't take money, and tonight her most faithful passenger has run out of everything else.",
+  "question": "What's the boat called? Thirty-one tins of tickets and not one of them says.",
+  "words": 1842,
+  "ideas": [
+   {
+    "id": 1,
+    "text": "A ferry that only runs at night.",
+    "quote": "this ferry, right, that only runs at night"
+   },
+   {
+    "id": 2,
+    "text": "The fare is a memory, and once you've paid it's gone.",
+    "quote": "you don't pay with money, you pay with a memory"
+   },
+   {
+    "id": 3,
+    "text": "Nobody in town talks about what's on the other side.",
+    "quote": "nobody really talks about what's on the other side"
+   },
+   {
+    "id": 4,
+    "text": "Isa, about nineteen, works the ticket booth.",
+    "quote": "she works at the ticket booth"
+   },
+   {
+    "id": 5,
+    "text": "Her aunt runs the boat and has done for years.",
+    "quote": "her aunt is the one who runs the boat"
+   },
+   {
+    "id": 6,
+    "text": "The aunt is full of other people's memories. She hums a song and it's somebody else's lullaby.",
+    "quote": "she'll hum a song and it's someone else's lullaby"
+   },
+   {
+    "id": 7,
+    "text": "A bell on the dock nobody has rung in years. People are weird about it.",
+    "quote": "There's a bell on the dock that nobody's rung in years"
+   },
+   {
+    "id": 8,
+    "text": "People try to pay with rubbish memories and get turned down.",
+    "quote": "like, a dentist appointment, and the aunt's like, no"
+   },
+   {
+    "id": 9,
+    "text": "One night somebody comes with nothing left to pay with, and Isa has to decide something.",
+    "quote": "who's got nothing left to pay with"
+   },
+   {
+    "id": 10,
+    "text": "It smells of diesel and oranges.",
+    "quote": "it smells of diesel and oranges"
+   }
+  ],
+  "scenes": [
+   [
+    {
+     "text": "\"I've got a dentist appointment,\" the man in the good coat said through the hole in the glass. \"From March.\"",
+     "from": [
+      4,
+      8
+     ]
+    },
+    {
+     "text": "Isa looked at the clock. Eleven-forty. \"To pay with, or to get to?\"",
+     "from": [
+      4
+     ]
+    },
+    {
+     "text": "\"To pay with.\"",
+     "from": [
+      8
+     ]
+    },
+    {
+     "text": "She wrote *dentist, March* on the ticket, both halves, because the rule was that a fare got written down before it got refused. Then she leaned back on her stool and shouted it along the dock.",
+     "from": [
+      2,
+      4
+     ]
+    },
+    {
+     "text": "\"Was there a filling?\" her aunt shouted back.",
+     "from": [
+      5,
+      8
+     ]
+    },
+    {
+     "text": "The man shook his head.",
+     "from": [
+      8
+     ]
+    },
+    {
+     "text": "\"No filling!\"",
+     "from": [
+      8
+     ]
+    },
+    {
+     "text": "\"Then no!\"",
+     "from": [
+      8
+     ]
+    },
+    {
+     "text": "\"It was quite a long wait,\" the man said.",
+     "from": [
+      8
+     ]
+    },
+    {
+     "text": "He tried a bus he'd missed, and after that a wedding where he hadn't known anybody. For the wedding Pilar came up the gangway, wiping her hands on a rag, and asked him what they'd had to eat. He couldn't say. She went back down.",
+     "from": [
+      2,
+      8
+     ]
+    },
+    {
+     "text": "In the end he paid with a dog. He gave its name first and spelled it for Isa, and then he walked down to the boat and Pilar took hold of his wrist as if she was checking his pulse. When he came back past the window for his bag he was cheerful. He asked Isa if she had any pets.",
+     "from": [
+      2
+     ]
+    },
+    {
+     "text": "\"No,\" said Isa. \"Mind the step.\"",
+     "from": [
+      4
+     ]
+    },
+    {
+     "text": "The ferry went at midnight and again at two, and it was home and tied up before it got light. It smelled of diesel and oranges. Where it went was a row of lamps, on a clear night. Half the town had come over from there at one time or another, and paid to do it, and if you asked them what it was like they remembered they'd left a pan on. Under-tens went free, though they generally came off it a bit vague. Isa had come at seven, and all she could have told you about it, or about anything before it, was that somebody's coat had big buttons. When she used to ask, Pilar said it had been a very busy boat.",
+     "from": [
+      1,
+      3,
+      10
+     ]
+    }
+   ],
+   [
+    {
+     "text": "Between boats Pilar sat in the booth with her boots on the heater and peeled an orange out of the bag she kept there. She did it in one strip, thumb going round, without looking.",
+     "from": [
+      5,
+      10
+     ]
+    },
+    {
+     "text": "\"Biscotto used to sleep in a wheelbarrow,\" she said.",
+     "from": [
+      2,
+      6
+     ]
+    },
+    {
+     "text": "\"Don't tell me.\"",
+     "from": [
+      4
+     ]
+    },
+    {
+     "text": "\"He had one white foot.\"",
+     "from": [
+      6
+     ]
+    },
+    {
+     "text": "\"Pilar.\"",
+     "from": [
+      4
+     ]
+    },
+    {
+     "text": "\"I'm only saying. Somebody ought to know it.\" She ate a piece. She started humming, and it was the one about the miller's cat, which had eleven verses. In the ninth the cat gets the mill. She'd had it off a passenger. She'd had all her songs off passengers, and one of her laughs.",
+     "from": [
+      6
+     ]
+    },
+    {
+     "text": "On the dock outside the window hung the bell, which had gone green and lost its rope. The plate underneath said REFUNDS. RING ONCE AND STATE ITEM LOST. New passengers generally laughed at it, a second late. In Isa's first week she'd polished the plate, out of boredom, and Pilar hadn't spoken to her until the Friday.",
+     "from": [
+      7
+     ]
+    },
+    {
+     "text": "Isa tore the dog's ticket down the middle. His half was his and her half went in a biscuit tin under the counter, with the name in the corner and the date on the back. The harbour board wanted it done that way. Nobody from the harbour board had been seen in her lifetime, and there were thirty-one tins.",
+     "from": [
+      2,
+      4
+     ]
+    }
+   ],
+   [
+    {
+     "text": "The Thursday man came at quarter past one. There was nobody else for the second boat.",
+     "from": [
+      9
+     ]
+    },
+    {
+     "text": "He always came on a Thursday. He'd been doing it since long before Isa had the booth. He took his hat off to talk to the glass and asked, the way he did every week, whether that heater of hers was working, and she said it was. Then usually he had his fare ready and said it fast, like handing over a coat: a summer picking apples, a ladder, somebody called Teo laughing in church. Tonight he held the hat and stood there.",
+     "from": [
+      9
+     ]
+    },
+    {
+     "text": "\"One, please,\" he said.",
+     "from": [
+      9
+     ]
+    },
+    {
+     "text": "\"What've you got?\"",
+     "from": [
+      2,
+      4
+     ]
+    },
+    {
+     "text": "She'd watched a lot of people look for something. They looked up and to the left, mostly, and their lips went. He looked straight at her, politely, and nothing on his face moved at all.",
+     "from": [
+      9
+     ]
+    },
+    {
+     "text": "\"I had some toast,\" he said.",
+     "from": [
+      8,
+      9
+     ]
+    },
+    {
+     "text": "\"Today?\"",
+     "from": [
+      4
+     ]
+    },
+    {
+     "text": "\"I believe it was today.\"",
+     "from": [
+      9
+     ]
+    },
+    {
+     "text": "She wrote *toast*. She didn't shout it. \"Who is it you go and see?\" she said, which you weren't supposed to ask.",
+     "from": [
+      4,
+      8
+     ]
+    },
+    {
+     "text": "He turned the hat round by its brim until he got back to where he'd started. \"I think I must know when I get there,\" he said. \"I always seem to be in a hurry to go.\"",
+     "from": [
+      3,
+      9
+     ]
+    },
+    {
+     "text": "Pilar had come up to see what was keeping them. She read the ticket through the glass. \"Was there butter?\"",
+     "from": [
+      5,
+      8
+     ]
+    },
+    {
+     "text": "He tried. She gave him a good long time over it, longer than she'd given the wedding.",
+     "from": [
+      9
+     ]
+    },
+    {
+     "text": "\"I'm sorry, love,\" she said. \"She won't start for toast.\"",
+     "from": [
+      2,
+      5
+     ]
+    },
+    {
+     "text": "\"I'll pay it,\" said Isa.",
+     "from": [
+      4,
+      9
+     ]
+    },
+    {
+     "text": "\"You'll pay it tonight. Then there's next Thursday.\" Pilar didn't look round. \"You think I've never tried? I've sat out by the buoy until six in the morning with a school timetable. You give her something that matters or you row.\"",
+     "from": [
+      2,
+      5
+     ]
+    },
+    {
+     "text": "The man said that was quite all right and he'd wait, though he didn't say for what. He went and sat on a crate by the gangway with his hat on his knee. Pilar went back down to do something to a rope that didn't need it, and because she was upset she was humming.",
+     "from": [
+      7,
+      9
+     ]
+    },
+    {
+     "text": "Isa watched them through the glass. His foot was going. It was only the toe, up and down inside the shoe, and it took her until the seventh verse to see what was wrong with it. He was ahead. Every time the tune turned a corner his foot had already gone round.",
+     "from": [
+      6,
+      9
+     ]
+    }
+   ],
+   [
+    {
+     "text": "So she got the tins out. He'd never had a name to give, so she'd always put *Thurs.* in the corner, and it turned out that Pilar had too, before her, in capitals. She sat on the floor with her back against the heater and went down through them, a year of her own writing and then all of Pilar's. If you read them in that order he got younger. He could whistle. He had a brother.",
+     "from": [
+      2,
+      4
+     ]
+    },
+    {
+     "text": "The bottom tin was twelve winters old and he was in it every week, paying with whatever had been on top. SONG, MILLER'S CAT, ALL 11 VERSES. HOW TO PEEL ORANGE, ONE GO. PLAITS. WHICH STAIR CREAKS. Isa read that one with her thumb on it. She knew which stair. She'd been told, at Pilar's, the first week, by Pilar, who lived in a bungalow.",
+     "from": [
+      2,
+      6
+     ]
+    },
+    {
+     "text": "There was one more under it, and it was the first. It didn't say *Thurs.* because he'd still had a name then, and the surname was Isa's. ONE ADULT, it said. ONE CHILD, FREE. And where the fare went, ISA.",
+     "from": [
+      2,
+      4
+     ]
+    },
+    {
+     "text": "She looked at it until the clock said ten to two. The tins had good lids. You needed a coin to get them open, and they went back on with the heel of your hand.",
+     "from": [
+      4
+     ]
+    },
+    {
+     "text": "She put her coat on and went and stood in front of the bell. She'd forgotten about the rope. She went back in and got the stapler.",
+     "from": [
+      7
+     ]
+    },
+    {
+     "text": "It wasn't much of a noise, a clank with a bit of a hum after it. A gull got up off the booth roof. The man stood, as if somebody had come into the room, and Pilar came up that gangway faster than Isa had seen her go anywhere on that knee.",
+     "from": [
+      7
+     ]
+    },
+    {
+     "text": "She saw the stub. \"He'd his arms full,\" she said. \"He was carrying you and he'd a bag, and I said what've you got, and he said it before I'd—I was new. I had hold of him already.\"",
+     "from": [
+      4,
+      5
+     ]
+    },
+    {
+     "text": "\"You could've told him.\"",
+     "from": [
+      4
+     ]
+    },
+    {
+     "text": "\"It's no good telling him. Somebody has to claim it.\" She looked at the plate and not at Isa. \"I could have told you. I was going to. I'd met you twice, you know, before that. I'd sent you a card with a badger on. And then he gets off my boat and asks me whose little girl that is, and I knew what you had on your toast.\"",
+     "from": [
+      5,
+      7
+     ]
+    },
+    {
+     "text": "\"Twelve years,\" said Isa.",
+     "from": [
+      4
+     ]
+    },
+    {
+     "text": "\"You were a terrible sleeper,\" said Pilar. \"I thought, I'll tell her when she's sleeping.\" She rubbed her wrist through the glove. \"I've been running on that one ever since. I don't know what I'd go on without it.\"",
+     "from": [
+      5
+     ]
+    },
+    {
+     "text": "\"No,\" said Isa. \"Nor do I.\"",
+     "from": [
+      4
+     ]
+    },
+    {
+     "text": "The man had come up beside them with his hat in his hands. He was looking from one to the other as if they might be having trouble with the heater.",
+     "from": [
+      2,
+      9
+     ]
+    },
+    {
+     "text": "Isa had all the stubs in her other pocket, a good thick wad of them, with the stairs and the plaits and the cat. She could feel how many there were. She left them where they were and held the one up to the light.",
+     "from": [
+      4,
+      7
+     ]
+    },
+    {
+     "text": "\"It's one item,\" she said, and coughed, and said it again, with the date, so there couldn't be any mistake about which. \"Isa.\"",
+     "from": [
+      4,
+      9
+     ]
+    },
+    {
+     "text": "For a while there was only the engine ticking over. Then Pilar pulled her glove off with her teeth and held out her arm, and he took hold of her wrist as if he was checking her pulse.",
+     "from": [
+      2,
+      5,
+      9
+     ]
+    }
+   ],
+   [
+    {
+     "text": "He looked at Isa. Then he looked about a yard lower down, where she'd have been, and then he came back up.",
+     "from": [
+      9
+     ]
+    },
+    {
+     "text": "Nobody could think what to say. It was a cold night and in the end they went into the booth because that was where the heater was. He asked if it was working. Then he heard himself, and sat down on the other stool and held on to the counter. His coat did have big buttons. One had been sewn back on with the wrong thread.",
+     "from": [
+      9
+     ]
+    },
+    {
+     "text": "Pilar stood in the doorway. She'd looked at Isa in the ordinary way as they came in, and then again, with her head on one side, like somebody who's come into a room and can't think what for.",
+     "from": [
+      5
+     ]
+    },
+    {
+     "text": "\"Do you still want this boat?\" she said to him.",
+     "from": [
+      5,
+      8
+     ]
+    },
+    {
+     "text": "\"No,\" he said. \"Thank you.\"",
+     "from": [
+      9
+     ]
+    },
+    {
+     "text": "So she shut the door and took an orange out of the bag, and it came off in one, and she gave him half and Isa half. \"It's a funny thing,\" she said. \"I've got this song. It's got eleven verses. I must have gone to no end of trouble over it, and I can't think who it was for.\"",
+     "from": [
+      5,
+      6,
+      10
+     ]
+    },
+    {
+     "text": "\"What song?\" he said.",
+     "from": [
+      6,
+      9
+     ]
+    },
+    {
+     "text": "Isa moved the tins off the last bit of floor and sat down with her back against the heater, between his shoes and the boots. It was very warm there. Over her head Pilar was telling him that there was this miller. He said he thought he might have heard it, and how did it go. She meant to stay awake for the ninth verse, where the cat gets the mill.",
+     "from": [
+      4,
+      6
+     ]
+    }
+   ]
+  ],
+  "mutter": "A bell. What's it do? They don't know. Lovely. My problem, then.",
+  "version": 2,
+  "passed": true,
+  "tape": {
+   "bubbles": [
+    {
+     "event": 0,
+     "who": "smith",
+     "line": "Diesel and oranges. Right. Somebody needed sleep.",
+     "spoils": false
+    },
+    {
+     "event": 1,
+     "who": "smith",
+     "line": "A bell, and they don't know what it does. Lovely.",
+     "spoils": false
+    },
+    {
+     "event": 3,
+     "who": "foreman",
+     "line": "The aunt pays with an argument. That is a discount.",
+     "spoils": false
+    },
+    {
+     "event": 4,
+     "who": "smith",
+     "line": "I liked the dentist one.",
+     "spoils": false
+    },
+    {
+     "event": 4,
+     "who": "foreman",
+     "line": "Nobody likes the dentist one.",
+     "spoils": false
+    },
+    {
+     "event": 6,
+     "who": "smith",
+     "line": "Refund bell. Genius. He'll never see that coming.",
+     "spoils": false
+    },
+    {
+     "event": 7,
+     "who": "foreman",
+     "line": "She rings it and the aunt loses the song.",
+     "spoils": true
+    },
+    {
+     "event": 8,
+     "who": "foreman",
+     "line": "Also, your aunt peeled an orange she had already eaten.",
+     "spoils": false
+    },
+    {
+     "event": 9,
+     "who": "smith",
+     "line": "What if the first ticket was for the kid? Oh, that's horrible. Yes.",
+     "spoils": true
+    },
+    {
+     "event": 10,
+     "who": "foreman",
+     "line": "The song again. I am certain.",
+     "spoils": true
+    },
+    {
+     "event": 11,
+     "who": "foreman",
+     "line": "I was not certain.",
+     "spoils": false
+    },
+    {
+     "event": 13,
+     "who": "smith",
+     "line": "I'm not crying. It's the forge.",
+     "spoils": false
+    }
+   ],
+   "antic": "anvil",
+   "report": "Read it to the anvil. Anvil unmoved. Smith was not."
+  },
+  "ramble": "Okay so, um, I've been thinking about this ferry, right, that only runs at night. Like, there's a town on one side of the water and nobody really talks about what's on the other side. And you don't pay with money, you pay with a memory. Like you give the ferryman a memory and then it's just gone.\n\nAnd there's this girl, uh, let's call her Isa, she works at the ticket booth, she's like nineteen maybe. And her sister, no wait, not her sister, her aunt, her aunt is the one who runs the boat. And the aunt has been doing it for so long that she's got everyone's memories, like she'll hum a song and it's someone else's lullaby.\n\nWhat else. Oh, there's a bell. There's a bell on the dock that nobody's rung in years and everyone's a bit weird about it. I don't know what it does yet.\n\nAnd I want it to be kind of funny too? Like not all doom. People try to pay with really rubbish memories, like, a dentist appointment, and the aunt's like, no.\n\nAnd then one night somebody comes who doesn't have, um, who's got nothing left to pay with. And Isa has to, like, decide something. I don't know. That's kind of it. Oh and it smells of diesel and oranges. I don't know why oranges. It just does.",
+  "night": [
+   {
+    "n": 0,
+    "at": 1798576039657,
+    "who": "smith",
+    "type": "woke",
+    "say": "Starts work on the ramble.",
+    "words": 230
+   },
+   {
+    "n": 1,
+    "at": 1798576039783,
+    "who": "smith",
+    "type": "listened",
+    "say": "Pulls 10 ideas out of the ramble.",
+    "model": "claude-opus-5-6"
+   },
+   {
+    "n": 2,
+    "at": 1798576039910,
+    "who": "smith",
+    "type": "planned",
+    "say": "Heats up three plans: The aunt's last crossing; The refund bell; A perfectly good dentist.",
+    "model": "claude-opus-5-6"
+   },
+   {
+    "n": 3,
+    "at": 1798576084450,
+    "who": "foreman",
+    "type": "binned",
+    "say": "Bins \"The aunt's last crossing\". Paying with the argument is a relief to the aunt, so the price lands on Isa, who isn't the lead and decides nothing.",
+    "model": "claude-opus-5-6"
+   },
+   {
+    "n": 4,
+    "at": 1798576084451,
+    "who": "foreman",
+    "type": "binned",
+    "say": "Bins \"A perfectly good dentist\". The stated cost is his brother's memory, but he keeps it and pays with one night, so he loses little he wanted.",
+    "model": "claude-opus-5-6"
+   },
+   {
+    "n": 5,
+    "at": 1798576084452,
+    "who": "foreman",
+    "type": "kept",
+    "say": "Keeps \"The refund bell\". Isa's kindness to a stranger costs her the aunt who raised her, and the refund bell makes that both surprising and fair.",
+    "model": "claude-opus-5-6"
+   },
+   {
+    "n": 6,
+    "at": 1798576084576,
+    "who": "smith",
+    "type": "drafted",
+    "say": "Finishes draft 1, 1649 words.",
+    "words": 1649,
+    "version": 1,
+    "model": "claude-opus-5-6"
+   },
+   {
+    "n": 7,
+    "at": 1798576107771,
+    "who": "foreman",
+    "type": "guessed",
+    "say": "Reads the first part only, and guesses: The Thursday man hears Pilar humming the miller's cat and knows it, because the song was his: he paid it as a fare the winter Isa was seven, and Pilar kept it so she'd have something to raise Isa with. Isa rings the refund bell and states the item lost, and Pilar gives the song back so he has a fare, or a reason, to cross. It costs Pilar the song and the tenderness that came with it, so she no longer remembers singing Isa to sleep, and Isa, who still knows all eleven verses, sings it to her.",
+    "version": 1,
+    "model": "claude-opus-5-6"
+   },
+   {
+    "n": 8,
+    "at": 1798576197880,
+    "who": "foreman",
+    "type": "rejected",
+    "say": "The ending is earned, but I saw it coming from the bell, and the clock is wrong.",
+    "version": 1,
+    "model": "claude-opus-5-6"
+   },
+   {
+    "n": 9,
+    "at": 1798576198007,
+    "who": "smith",
+    "type": "rewrote",
+    "say": "Puts it back in the fire. Draft 2, 1787 words.",
+    "words": 1787,
+    "version": 2,
+    "model": "claude-opus-5-6"
+   },
+   {
+    "n": 10,
+    "at": 1798576215675,
+    "who": "foreman",
+    "type": "guessed",
+    "say": "Reads the first part only, and guesses: Isa realises the miller's cat song was one of the Thursday man's old fares, so she goes out, rings the refunds bell once and names the song as the item lost. Pilar has to give it back, and it costs her the tune: she stops humming halfway and never knows it again. With the song comes who he used to sing it to, so he finally knows who he's been crossing to see, and he goes over that night (or rows) without selling it again.",
+    "version": 2,
+    "model": "claude-opus-5-6"
+   },
+   {
+    "n": 11,
+    "at": 1798576289424,
+    "who": "foreman",
+    "type": "passed",
+    "say": "The bell was foreseeable, the name on the stub was not, and the price is shown too late.",
+    "version": 2,
+    "model": "claude-opus-5-6"
+   },
+   {
+    "n": 12,
+    "at": 1798576289566,
+    "who": "smith",
+    "type": "mended",
+    "say": "Mends 4 small things the Foreman pointed at.",
+    "model": "claude-opus-5-6"
+   },
+   {
+    "n": 13,
+    "at": 1798576289717,
+    "who": "smith",
+    "type": "finished",
+    "say": "Finishes \"Under-Tens Go Free\" with draft 2.",
+    "version": 2,
+    "model": "claude-opus-5-6"
+   },
+   {
+    "n": 14,
+    "at": 1798576311072,
+    "who": "smith",
+    "type": "slept",
+    "say": "Nothing left to do. Asleep."
+   }
+  ]
+ }
+}

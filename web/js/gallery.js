@@ -1,5 +1,6 @@
 // The page that shows every move, each on a small stage of its own.
 import { BEAT, MOVES } from './moves.js';
+import { logo, ticket } from './nav.js';
 import { bayer, clamp, mix, sheet, tone } from './pixels.js';
 import { anvil, BALL, bucket, loading, PAPER, SCROLL, SCROLL_PAINT, sparks, stool } from './props.js';
 import { drawSmith } from './smith.js';
@@ -38,3 +39,4 @@ document.querySelector('.tools').addEventListener('click', e => { const b = e.ta
   requestAnimationFrame(loop); if (document.hidden || now - last < 31) return; const dt = Math.min(.1, (now - last) / 1000); last = now; if (!paused) clock += dt * speed;
   if (open) { const s = held === null ? moment(open.m, clock - open.from) : held * (open.m.secs - .001); open.draw(s, held === null ? clock : s); if (held === null) slide.value = s / open.m.secs * 1000; } else for (const c of cards) if (c.seen) c.draw(moment(c.m, clock), clock);
 })(0);
+ticket('Seen enough?', 'Back to him', 'index.html'); const top = logo(); (function hang(now) { requestAnimationFrame(hang); if (!document.hidden) top.draw(now / 1000); })(0);

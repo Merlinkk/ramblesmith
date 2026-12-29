@@ -74,7 +74,10 @@ const MOVES_LIST = [
     if (s < 3.8) return { pose: blend(bent, up, ease(clamp((s - 2.5) / .4))), resting: true, over(art, him) { if (s > 2.85) { drops(art, s * 1.4, him.nose[0] - 1, him.nose[1] - 2, 9, '#5b8aff'); drops(art, s * 1.4 + .3, him.nose[0] + 3, him.nose[1] - 4, 7, '#e6edff'); } } };
     const w = s - 3.8; return { pose: eased(wipe(L.x, w, 1), w < 2 ? up : idle(L.x, L.t), w, 3.7, .4), resting: true, over(art, him) { flick(w)(art, him); drops(art, L.t * .8, him.crown[0] - 2, him.crown[1] + 6, 7); } };
   } },
-  { id: 'morning', name: 'Hands you your book', when: 'Morning. Sooty, wrecked and quietly proud', group: 'In the morning', secs: 5, step: (s, L) => ({ pose: { x: L.x, lean: 2.2, dip: 1.4, breath: Math.sin(L.t * 2.6) * 1, nod: .45, soot: true, eye: s % 5 > 4.6 ? 'shut' : 'half', gaze: s % 5 > 2.6 ? 1 : -1, feet: [[6, 0], [-4, 0]], near: { at: [-12.5, -24] }, far: { at: [-15, -23] }, carry: held((place, at) => at(-19, -28), BOOK, BOOK_PAINT, -6, -5) }, resting: true, heat: .05, over(art, him) { drops(art, L.t * .6, him.crown[0], him.crown[1] + 5, 7); } }) },
+  { id: 'morning', name: 'Hands you your book', when: 'Morning. Sooty, wrecked and quietly proud', group: 'In the morning', secs: 5, step(s, L) {
+    const p = L.poke ?? 0, blink = s % 5 > 4.6; // poke, 0 to 1: he wakes up, looks at you and pushes the book closer
+    return { pose: { x: L.x, lean: 2.2, dip: 1.4 - p * 1.2, breath: Math.sin(L.t * 2.6) * 1, nod: .45 - p * .45, ear: p * 1.3, soot: true, eye: p > .3 ? 'open' : blink ? 'shut' : 'half', gaze: p > .3 ? L.look ?? 0 : s % 5 > 2.6 ? 1 : -1, feet: [[6, 0], [-4, 0]], near: { at: [-12.5 - p * 1.8, -24 - p * 1.5] }, far: { at: [-15 - p * 1.8, -23 - p * 1.5] }, carry: held((place, at) => at(-19 - p * 1.8, -28 - p * 1.5), BOOK, BOOK_PAINT, -6, -5) }, resting: true, heat: .05, over(art, him) { drops(art, L.t * .6, him.crown[0], him.crown[1] + 5, 7); } };
+  } },
 ];
 export const MOVES = MOVES_LIST, move = Object.fromEntries(MOVES_LIST.map(m => [m.id, m]));
 /** What he may do between strikes. */

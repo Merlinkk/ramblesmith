@@ -18,7 +18,7 @@ export function forgeStage(narrow = false) {
   for (let k = 0; k < 40; k++) { const y = Math.round(HORIZON + (H - HORIZON + 6) / (1 + k * .5)); if (y < H && (!wires.length || wires.at(-1) - y >= 2)) wires.push(y); }
   const wire = wires.reduce((a, b) => Math.abs(b - BASE - 5) < Math.abs(a - BASE - 5) ? b : a); // the grid line just in front of his feet
   const across = (x, y) => (x + .5 - middle) * (H - HORIZON + 6) / Math.max(.5, y - HORIZON) / CELL, back = (n, y) => middle + n * CELL * (y - HORIZON) / (H - HORIZON + 6);
-  let still = null, now = 0, voice = 0, struck = -9, strikes = 0, seed = 0, flared = -9, binned = -9, dim = 0, free = false, todo = [], bag = [], hover = null, look = null;
+  let still = null, now = 0, voice = 0, struck = -9, strikes = 0, seed = 0, flared = -9, binned = -9, dim = 0, free = false, poked = -9, todo = [], bag = [], hover = null, look = null;
   const mode = { name: 'work', from: 0, x: L.smith, goal: L.smith, start: L.smith, dir: 1, move: null }, warmth = new Map(); // warmth: how lit up each thing is, 0 to 1
 
   // The books on the shelf keep their places, so a hand can find them.
@@ -142,13 +142,14 @@ export function forgeStage(narrow = false) {
     else if (name === 'caught') { mode.x = L.smith; free = true; todo = [{ name: 'throw' }, { name: 'flare' }, { name: 'pick' }, { name: 'work' }]; enter({ name: 'scroll' }); }
     else if (name === 'morning') { mode.x = L.smith; free = true; todo = []; enter({ name }); }
     else if (name === 'binned') { mode.x = L.smith; free = true; todo = [{ name: 'pick' }, { name: 'work' }]; enter({ name: 'toss' }); }
+    else if (name === 'poke' && (mode.name === 'morning' || mode.name === 'wait')) poked = now; // he answers without getting up
     else if (name === 'poke') { if (mode.name === 'break' && mode.move === 'sleep' && now - mode.from < 7.7) mode.from = now - 7.7; else if (mode.name === 'work' || (mode.name === 'break' && !free)) plan({ name: 'break', move: 'glare' }); }
   }
   const PART = { down: 'laydown', sit: 'sit', stand: 'stand', pick: 'pickup', scroll: 'scroll', throw: 'throw', toss: 'toss' }, STAY = { listen: 'listen', think: 'think', wait: 'read', reach: 'reach', morning: 'morning' };
 
   /** This frame's moment, moving on to the next step when one is finished. */
   function moment(t) {
-    const s = t - mode.from, at = { x: mode.x, anvil: L.anvil, stool: L.stool, base: BASE, t, voice, toss: narrow ? -1 : 1, look: look && look[0] > mode.x ? 1 : -1 };
+    const s = t - mode.from, at = { x: mode.x, anvil: L.anvil, stool: L.stool, base: BASE, t, voice, toss: narrow ? -1 : 1, poke: clamp((t - poked) * 6) * clamp((poked + 2.2 - t) * 4), look: look && look[0] > mode.x ? 1 : -1 };
     if (mode.name === 'walk') { const gone = s * SPEED, all = Math.abs(mode.goal - mode.start); if (gone >= all) { mode.x = mode.goal; next(); return moment(t); } mode.x = mode.start + Math.sign(mode.goal - mode.start) * gone; return { pose: walk(mode.x, mode.dir, gone), heat: .2, resting: true }; }
     if (PART[mode.name] || mode.name === 'break') { const m = move[PART[mode.name] ?? mode.move]; if (s >= m.secs) { next(); return moment(t); } return m.step(s, at); }
     if (STAY[mode.name]) return { heat: .1, ...move[STAY[mode.name]].step(s, at) };
@@ -179,7 +180,7 @@ export function forgeStage(narrow = false) {
     const near = (id, x0, y0, x1, y1, label) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && { id, label };
     for (const b of books) if (x >= b.x && x < b.x + b.wide + .5 && y > b.foot - 13 && y < b.foot + 1) return { id: b.id, label: b.real ? 'Under-Tens Go Free|10 minute read|Isa sells tickets for a ferry that won’t take money, and tonight her most faithful passenger has run out of everything else.' : 'Somebody’s story|Only they can open it', real: b.real };
     if (narrow) { const b = near('bin', L.bin - 10, BASE - 17, L.bin + 10, BASE, api.kept ? 'Your ramble|Fish it back out' : 'Ideas he threw out|There are always some'); if (b) return b; }
-    return (L.shelf !== null && near('shelf', L.shelf - 2, BASE - 64, L.shelf + 50, BASE, 'His shelf|Everything he has finished')) || near('fresh', L.table, BASE - 40, L.table + 21, BASE - 19, 'Fresh this morning|Still warm') || near('stack', L.table + 22, BASE - 38, L.table + 46, BASE - 19, 'Waiting to be collected') || near('smith', mode.x - 14, BASE - 54, mode.x + 12, BASE, api.asleep ? 'The smith|Wake him up' : ['work', 'break'].includes(mode.name) ? 'The smith|Poke him' : 'The smith|Busy')
+    return (L.shelf !== null && near('shelf', L.shelf - 2, BASE - 64, L.shelf + 50, BASE, 'His shelf|Everything he has finished')) || near('fresh', L.table, BASE - 40, L.table + 21, BASE - 19, 'Fresh this morning|Still warm') || near('stack', L.table + 22, BASE - 38, L.table + 46, BASE - 19, 'Waiting to be collected') || near('smith', mode.x - (mode.name === 'morning' ? 30 : 14), BASE - 54, mode.x + 12, BASE, api.asleep ? 'The smith|Wake him up' : ['work', 'break', 'morning', 'wait'].includes(mode.name) ? 'The smith|Poke him' : 'The smith|Busy')
       || near('forge', L.forge - 24, BASE - 48, L.forge + 24, BASE, 'The forge|Rambles go in here') || near('bin', L.bin - 10, BASE - 24, L.bin + 16, BASE, api.kept ? 'Your ramble|Fish it back out' : 'Ideas he threw out|There are always some') || near('anvil', L.anvil - 16, BASE - 24, L.anvil + 14, BASE, 'The anvil|Story goes here') || null;
   }
   const api = { frame, hit, act, events, W, H, level: 0, asleep: false, kept: false, get mode() { return mode.name; }, get move() { return mode.move; }, mouth: [L.smith, BASE - 40], crown: [L.smith, BASE - 54], hands: [L.smith - 8, BASE - 52], anvil: [L.anvil, BASE - 21], set hover(v) { hover = v; }, get hover() { return hover; } };

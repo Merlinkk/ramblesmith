@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your order | Ramblesmith</title>
   <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/GeistPixel-Square.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/story.css">
@@ -12,12 +13,13 @@
 <body class="story">
   <header><div class="frame"><a class="brand" href="/" data-cursor="Ramblesmith|Back to the forge">Ramblesmith</a><span id="note"></span></div></header>
   <main>
-    <section class="stage"><canvas role="img" aria-label="The smith at his forge"></canvas></section>
-    <section class="wait frame" hidden>
+    <section class="hero wait" hidden>
       <h1></h1><p class="lead"></p>
       <div class="ticket"><p><small>Order</small><b class="number"></b></p><p><small>Ready after</small><b class="due"></b></p><button type="button" data-do="copy" data-cursor="Copy your link|Only people with it can read this">Copy your link</button></div>
-      <ol class="progress" aria-live="polite"></ol>
+      <p class="latest" aria-live="polite"></p>
     </section>
+    <section class="stage"><canvas role="img" aria-label="The smith at his forge"></canvas></section>
+    <section class="sofar" hidden><h2>So far</h2><ol class="progress"></ol></section>
     <article class="book" hidden>
       <div class="cover"><img alt=""><h1></h1></div>
       <div class="sheet">
@@ -31,7 +33,10 @@
       <div class="end"><a class="main" href="/" data-cursor="Another one?|He sighs quietly">Ramble about something else</a><button type="button" class="quiet" data-do="copy" data-cursor="Copy the link|Only people with it can read this">Copy the link</button></div>
     </article>
   </main>
-  <div class="say smith" role="status"></div>
+  <div class="trail" aria-hidden="true"></div>
+  <canvas class="foreman" aria-hidden="true"></canvas>
+  <p class="say smith" aria-live="polite"></p>
+  <p class="say eye" aria-hidden="true"></p>
   <script type="module" src="/js/story.js"></script>
 </body>
 </html>

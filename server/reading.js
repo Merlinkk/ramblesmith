@@ -17,5 +17,5 @@ export function finished(book, log, ramble) {
 }
 export function reading(order, dir) {
   const { number, state, placed, begins, due, ramble } = order, log = lines(join(dir, 'log.jsonl')), at = join(dir, 'book.json'), ready = state === 'ready' && existsSync(at);
-  return { number, state: ready ? 'ready' : state === 'ready' ? 'working' : state, placed, begins, due, progress: log.filter(e => SAFE[e.type]).map(e => ({ at: e.at, say: SAFE[e.type](e) })), ...(ready && { book: finished(JSON.parse(readFileSync(at, 'utf8')), log, ramble) }) };
+  return { number, state: ready ? 'ready' : state === 'ready' ? 'working' : state, placed, begins, due, progress: log.filter(e => SAFE[e.type]).map(e => ({ at: e.at, type: e.type, say: SAFE[e.type](e) })), ...(ready && { book: finished(JSON.parse(readFileSync(at, 'utf8')), log, ramble) }) };
 }
