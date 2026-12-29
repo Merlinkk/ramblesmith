@@ -1,0 +1,9 @@
+# Our private planning notes. Never commit these.
+PLAN.md
+references/
+
+runs/
+node_modules/
+.env
+keys/
+*.log

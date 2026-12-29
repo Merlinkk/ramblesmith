@@ -1,0 +1,14 @@
+{
+  "name": "ramblesmith",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ramble tonight. Read it tomorrow.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "forge": "node forge/cli.js",
+    "test": "node --test"
+  }
+}
