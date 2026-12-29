@@ -1,7 +1,7 @@
 // The things he handles. Each is drawn on whatever sheet it's given, standing on `base`.
 import { FIRE, noise } from './pixels.js';
 
-export const BALL = ['..PPP..', '.PPkPP.', 'PkPPPkS', 'PPPkPPS', '.PkPPS.', '..SSS..'], PAPER = { P: '#e6edff', k: '#4a78ea', S: '#86a9ff' };
+export const BALL = ['..PPP..', '.PPkPP.', 'PkPPPkS', 'PPPkPPS', '.PkPPS.', '..SSS..'], PAPER = { P: '#e6edff', k: '#4a78ea', S: '#86a9ff' }, CREAM = { P: '#fff6dc', k: '#d4501c', S: '#e2c99a' };
 export const SCROLL = ['.oPPPPPPPPPo.', 'oOPPPPPPPPPOo', 'oOPlllPllPPOo', 'oOPllPllllPOo', 'oOPPPPPPPPPOo', '.oSSSSSSSSSo.'], SCROLL_PAINT = { P: '#fff6dc', l: '#d4501c', S: '#e2c99a', o: '#a83c18', O: '#ff8a2b' };
 export const PAGE = ['PPPPPPP', 'PkkkkPP', 'PPPPPPP', 'PkkkPPP', 'PPPPPPP', 'PkkkkkP', 'PPPPPPS', 'PPPPPSS'];
 export const MUG = ['.kkkk..', 'wwwwww.', 'wwrrwwo', 'wwrrw.o', 'wwwwwwo', '.wwww..'], MUG_PAINT = { k: '#5c2a1c', w: '#e6edff', r: '#ff8a2b', o: '#bcd0ff' };

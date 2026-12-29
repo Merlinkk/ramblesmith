@@ -3,6 +3,9 @@
 const plain = text => text.toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 export const words = text => text.split(/\s+/).filter(Boolean).length;
 
+/** Some models shout their titles. THE DAMSON POT becomes The Damson Pot. */
+export const titled = title => /\p{Ll}/u.test(title) ? title : title.toLowerCase().split(' ').map((w, i) => i && /^(a|an|and|at|but|by|for|in|of|on|or|the|to)$/.test(w) ? w : w.replace(/\p{L}/u, c => c.toUpperCase())).join(' ');
+
 /** True when these words really are in the ramble, in this order. */
 export const wasSaid = (quote, ramble) => { const q = plain(quote ?? ''); return q.length > 0 && ` ${plain(ramble)} `.includes(` ${q} `); };
 

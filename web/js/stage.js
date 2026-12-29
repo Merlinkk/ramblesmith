@@ -6,7 +6,7 @@ import { anvil, BALL, loading, metal, PAPER, SCROLL, SCROLL_PAINT, sparks, stool
 import { drawSmith, K, walk } from './smith.js';
 
 const H = 150, HORIZON = 84, BASE = 114, SPEED = 36;
-const WIDE = { W: 480, bin: 92, forge: 146, anvil: 192, smith: 224, stool: 266, table: 296, shelf: 362 }, NARROW = { W: 180, bin: null, forge: 21, anvil: 62, smith: 93, stool: 116, table: 134, shelf: null };
+const WIDE = { W: 480, bin: 92, forge: 146, anvil: 192, smith: 224, stool: 266, table: 296, shelf: 362 }, NARROW = { W: 180, bin: 164, forge: 21, anvil: 62, smith: 93, stool: 116, table: 134, shelf: null };
 
 const COVERS = [['#1f4ab8', '#4a78ea'], ['#a83c18', '#ff8a2b'], ['#86a9ff', '#e6edff'], ['#16307f', '#2a5fe2'], ['#2f5fd0', '#86a9ff'], ['#7a2412', '#d4501c'], ['#bcd0ff', '#ffffff'], ['#11265b', '#1c3e95']];
 const LETTERS = [['XX.', '.XX', 'XXX'], ['XXX', 'X.X', 'XXX'], ['.X.', 'XXX', '.X.'], ['X.X', 'XX.', 'X.X'], ['XX.', 'X.X', 'XX.'], ['XXX', 'X..', 'XXX'], ['X..', 'X..', 'XXX']];
@@ -131,22 +131,24 @@ export function forgeStage(narrow = false) {
   const next = () => enter(todo.shift() ?? { name: 'work' });
   const plan = (...steps) => { todo = steps.filter(Boolean); next(); };
   const seated = () => IDLE.includes(mode.name) || mode.name === 'sit', down = () => !free && !seated() && { name: 'down' }, up = () => seated() && { name: 'stand' }, to = goal => Math.abs(goal - mode.x) > 1 && { name: 'walk', goal };
-  function rest() { if (!bag.length) bag = BREAKS.filter(b => b !== 'bin' || L.bin !== null).map(b => [Math.random(), b]).sort((a, b) => a[0] - b[0]).map(b => b[1]); return bag.pop(); } // every break once, in a new order, before any repeats
+  function rest() { if (!bag.length) bag = BREAKS.filter(b => b !== 'bin' || !narrow).map(b => [Math.random(), b]).sort((a, b) => a[0] - b[0]).map(b => b[1]); return bag.pop(); } // every break once, in a new order, before any repeats
 
-  /** sit: come and listen. think, wait: stay on the stool. leave: back to work. deliver: get ready to catch. caught: the scroll is in his hands. poke: somebody clicked him. */
+  /** sit: come and listen. think, wait: stay on the stool. leave: back to work. deliver: get ready to catch. caught: the scroll is in his hands. binned: a ball of paper is. poke: somebody clicked him. morning: he's holding out their book. */
   function act(name) {
     const settle = { sit: 'listen', think: 'think', wait: 'wait' }[name];
     if (settle) { if (IDLE.includes(mode.name)) enter({ name: settle }); else if (todo.some(s => IDLE.includes(s.name))) todo.at(-1).name = settle; else plan(down(), to(L.stool), { name: 'sit' }, { name: settle }); }
     else if (name === 'leave') plan(up(), to(L.smith), free || seated() ? { name: 'pick' } : null, { name: 'work' });
     else if (name === 'deliver') plan(up(), down(), to(L.smith), { name: 'reach' });
     else if (name === 'caught') { mode.x = L.smith; free = true; todo = [{ name: 'throw' }, { name: 'flare' }, { name: 'pick' }, { name: 'work' }]; enter({ name: 'scroll' }); }
+    else if (name === 'morning') { mode.x = L.smith; free = true; todo = []; enter({ name }); }
+    else if (name === 'binned') { mode.x = L.smith; free = true; todo = [{ name: 'pick' }, { name: 'work' }]; enter({ name: 'toss' }); }
     else if (name === 'poke') { if (mode.name === 'break' && mode.move === 'sleep' && now - mode.from < 7.7) mode.from = now - 7.7; else if (mode.name === 'work' || (mode.name === 'break' && !free)) plan({ name: 'break', move: 'glare' }); }
   }
-  const PART = { down: 'laydown', sit: 'sit', stand: 'stand', pick: 'pickup', scroll: 'scroll', throw: 'throw' }, STAY = { listen: 'listen', think: 'think', wait: 'read', reach: 'reach' };
+  const PART = { down: 'laydown', sit: 'sit', stand: 'stand', pick: 'pickup', scroll: 'scroll', throw: 'throw', toss: 'toss' }, STAY = { listen: 'listen', think: 'think', wait: 'read', reach: 'reach', morning: 'morning' };
 
   /** This frame's moment, moving on to the next step when one is finished. */
   function moment(t) {
-    const s = t - mode.from, at = { x: mode.x, anvil: L.anvil, stool: L.stool, base: BASE, t, voice, look: look && look[0] > mode.x ? 1 : -1 };
+    const s = t - mode.from, at = { x: mode.x, anvil: L.anvil, stool: L.stool, base: BASE, t, voice, toss: narrow ? -1 : 1, look: look && look[0] > mode.x ? 1 : -1 };
     if (mode.name === 'walk') { const gone = s * SPEED, all = Math.abs(mode.goal - mode.start); if (gone >= all) { mode.x = mode.goal; next(); return moment(t); } mode.x = mode.start + Math.sign(mode.goal - mode.start) * gone; return { pose: walk(mode.x, mode.dir, gone), heat: .2, resting: true }; }
     if (PART[mode.name] || mode.name === 'break') { const m = move[PART[mode.name] ?? mode.move]; if (s >= m.secs) { next(); return moment(t); } return m.step(s, at); }
     if (STAY[mode.name]) return { heat: .1, ...move[STAY[mode.name]].step(s, at) };
@@ -162,11 +164,11 @@ export function forgeStage(narrow = false) {
     voice += ((mode.name === 'listen' ? api.level : 0) - voice) * .25; heard.push([t, voice]); while (heard.length > 2 && heard[0][0] < t - 2.4) heard.shift();
     const on = hover?.id; for (const id of new Set([...warmth.keys(), on])) if (id) { const v = (warmth.get(id) ?? 0) + ((id === on ? 1 : 0) - (warmth.get(id) ?? 0)) * .22; if (v < .01 && id !== on) warmth.delete(id); else warmth.set(id, v); }
     const step = moment(t), hit = t - struck, flash = hit < .25 ? .35 * (1 - hit / .25) : 0, burst = t - flared < 1.4 ? .85 * (1 - (t - flared) / 1.4) : 0, glow = (1 + .09 * Math.sin(t * 9) + .06 * Math.sin(t * 23)) * (1 - dim * .45) + flash + burst + (warmth.get('forge') ?? 0) * .4; dim += ((step.dim ?? 0) - dim) * .08; free = !!step.resting;
-    bin(t); forge(t, glow); shelf(t); table(t); stool(art, L.stool, BASE); anvil(art, L.anvil, BASE, step.heat === null || mode.name === 'pick' && t - flared > 5 ? null : (mode.name === 'pick' && t - flared < 3 ? 1 : step.heat ?? .1) + flash * 2, step.resting);
+    if (!narrow) bin(t); forge(t, glow); shelf(t); table(t); if (narrow) bin(t); stool(art, L.stool, BASE); anvil(art, L.anvil, BASE, step.heat === null || mode.name === 'pick' && t - flared > 5 ? null : (mode.name === 'pick' && t - flared < 3 ? 1 : step.heat ?? .1) + flash * 2, step.resting);
     const smith = drawSmith(art, BASE, glow, step.pose);
     if (step.thrown != null) { const k = clamp(step.thrown), a = [mode.x - 15 * K, BASE - 33 * K], b = [L.forge + 4, BASE - 9]; rows(Math.round(mix(a[0], b[0], k)) - 6, Math.round(mix(a[1], b[1], k * k) - Math.sin(k * Math.PI) * 20) - 3, k > .85 ? SCROLL.map(r => r.slice(3, 10)) : SCROLL, SCROLL_PAINT, 7); }
     if (step.popped != null) { const k = step.popped; metal(art, Math.round(mix(L.forge + 4, L.anvil, k)) - 6, Math.round(mix(BASE - 12, BASE - 22, k) - Math.sin(k * Math.PI) * 22), 1); }
-    if (step.ball != null && L.bin !== null) { const k = step.ball; if (k < 1) rows(Math.round(mix(mode.x - 16, L.bin + 4, k)), Math.round(mix(BASE - 38, BASE - 20, k * k) - Math.sin(k * Math.PI) * 42), BALL, PAPER, 7); else if (binned < mode.from) binned = t; }
+    if (step.ball != null) { const k = step.ball; if (k < 1) rows(Math.round(mix(mode.x - 16 * (step.pose.dir ?? 1), L.bin + (narrow ? -3 : 4), k)), Math.round(mix(BASE - 38, BASE - 20, k * k) - Math.sin(k * Math.PI) * 42), BALL, step.paint ?? PAPER, 7); else if (binned < mode.from) binned = t; }
     step.over?.(art, smith);
     floor(t, glow); sparks(art, t - struck, seed, L.anvil, BASE); falling(t, smith.ear); if (step.loading) loading(art, t, Math.round(smith.crown[0]) + 2, Math.round(smith.crown[1]) - 3);
     api.asleep = !!step.asleep; api.mouth = smith.mouth; api.crown = smith.crown; return data;
@@ -176,9 +178,10 @@ export function forgeStage(narrow = false) {
   function hit(x, y) {
     const near = (id, x0, y0, x1, y1, label) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && { id, label };
     for (const b of books) if (x >= b.x && x < b.x + b.wide + .5 && y > b.foot - 13 && y < b.foot + 1) return { id: b.id, label: b.real ? 'Under-Tens Go Free|10 minute read|Isa sells tickets for a ferry that won’t take money, and tonight her most faithful passenger has run out of everything else.' : 'Somebody’s story|Only they can open it', real: b.real };
+    if (narrow) { const b = near('bin', L.bin - 10, BASE - 17, L.bin + 10, BASE, api.kept ? 'Your ramble|Fish it back out' : 'Ideas he threw out|There are always some'); if (b) return b; }
     return (L.shelf !== null && near('shelf', L.shelf - 2, BASE - 64, L.shelf + 50, BASE, 'His shelf|Everything he has finished')) || near('fresh', L.table, BASE - 40, L.table + 21, BASE - 19, 'Fresh this morning|Still warm') || near('stack', L.table + 22, BASE - 38, L.table + 46, BASE - 19, 'Waiting to be collected') || near('smith', mode.x - 14, BASE - 54, mode.x + 12, BASE, api.asleep ? 'The smith|Wake him up' : ['work', 'break'].includes(mode.name) ? 'The smith|Poke him' : 'The smith|Busy')
-      || near('forge', L.forge - 24, BASE - 48, L.forge + 24, BASE, 'The forge|Rambles go in here') || (L.bin !== null && near('bin', L.bin - 10, BASE - 24, L.bin + 16, BASE, 'Ideas he threw out|There are always some')) || near('anvil', L.anvil - 16, BASE - 24, L.anvil + 14, BASE, 'The anvil|Story goes here') || null;
+      || near('forge', L.forge - 24, BASE - 48, L.forge + 24, BASE, 'The forge|Rambles go in here') || near('bin', L.bin - 10, BASE - 24, L.bin + 16, BASE, api.kept ? 'Your ramble|Fish it back out' : 'Ideas he threw out|There are always some') || near('anvil', L.anvil - 16, BASE - 24, L.anvil + 14, BASE, 'The anvil|Story goes here') || null;
   }
-  const api = { frame, hit, act, events, W, H, level: 0, asleep: false, get mode() { return mode.name; }, get move() { return mode.move; }, mouth: [L.smith, BASE - 40], crown: [L.smith, BASE - 54], hands: [L.smith - 8, BASE - 52], anvil: [L.anvil, BASE - 21], set hover(v) { hover = v; }, get hover() { return hover; } };
+  const api = { frame, hit, act, events, W, H, level: 0, asleep: false, kept: false, get mode() { return mode.name; }, get move() { return mode.move; }, mouth: [L.smith, BASE - 40], crown: [L.smith, BASE - 54], hands: [L.smith - 8, BASE - 52], anvil: [L.anvil, BASE - 21], set hover(v) { hover = v; }, get hover() { return hover; } };
   return api;
 }

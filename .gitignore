@@ -7,3 +7,5 @@ node_modules/
 .env
 keys/
 *.log
+# People's rambles and stories
+data/

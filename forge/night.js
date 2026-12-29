@@ -1,6 +1,6 @@
 import * as say from './prompts.js';
 import { readJson } from './brain.js';
-import { faults, opening, prose, readPages, tagged, wasSaid, words } from './checks.js';
+import { faults, opening, prose, readPages, tagged, titled, wasSaid, words } from './checks.js';
 
 const text = (value, name) => { if (typeof value !== 'string' || !value.trim()) throw new Error(`missing ${name}`); return value.trim(); };
 const maybe = value => typeof value === 'string' ? value.trim() : '';
@@ -123,7 +123,7 @@ export async function workTheNight({ ramble, order, ask }) {
   }) : null;
   const final = mended ?? best.pages, story = prose(final);
   const cover = await step('7-cover', async () => {
-    const { made, model } = await smith('wrap', say.wrap(story, notes), reply => { const got = readJson(reply); return { title: text(got.title, 'title'), blurb: text(got.blurb, 'blurb'), question: text(got.question, 'question') }; });
+    const { made, model } = await smith('wrap', say.wrap(story, notes), reply => { const got = readJson(reply); return { title: titled(text(got.title, 'title')), blurb: text(got.blurb, 'blurb'), question: text(got.question, 'question') }; });
     mark('smith', 'finished', { say: `Finishes "${made.title}" with draft ${best.version}${best.passed ? '' : ', which the Foreman never fully approved'}.`, version: best.version, passed: best.passed, model });
     return made;
   });

@@ -14,7 +14,7 @@ function smallStage(canvas, m) {
     const now = m.step(s, { ...L, t }), hit = m.id === 'hammer' ? ((s - .68 * BEAT) % BEAT + BEAT) % BEAT : 9, warm = 1 - (now.dim ?? 0) * .4;
     if (m.stool) stool(art, L.stool, BASE); else if (m.bucket) bucket(art, x - 20, BASE); else if (!['walk', 'morning'].includes(m.id)) anvil(art, L.anvil, BASE, now.heat === undefined ? .1 : now.heat === null ? null : now.heat + (hit < .25 ? 1 : 0), now.resting);
     const him = drawSmith(art, BASE, warm, now.pose), fly = (k, sprite, paint) => k != null && k < 1 && rows(Math.round(mix(x - 18, -14, k)), Math.round(mix(BASE - 38, BASE - 20, k * k) - Math.sin(k * Math.PI) * 24), sprite, paint);
-    fly(now.thrown, SCROLL, SCROLL_PAINT); fly(now.ball, BALL, PAPER); now.over?.(art, him); if (hit < .75) sparks(art, hit, 4, L.anvil, BASE); if (now.loading) loading(art, t, Math.round(him.crown[0]) + 2, Math.round(him.crown[1]) - 1);
+    fly(now.thrown, SCROLL, SCROLL_PAINT); fly(now.ball, BALL, now.paint ?? PAPER); now.over?.(art, him); if (hit < .75) sparks(art, hit, 4, L.anvil, BASE); if (now.loading) loading(art, t, Math.round(him.crown[0]) + 2, Math.round(him.crown[1]) - 1);
     if (m.id === 'listen') for (let i = 0; i < 9; i++) { const k = (t * .5 + i / 9) % 1, a = Math.round(mix(58 + Math.sin(i * 9) * 34, him.ear[0], k)), b = Math.round(mix(-3, him.ear[1], k)); for (const [p, q] of [[0, 0], [1, 0], [2, 0], [0, 1], [2, 1], [0, 2], [1, 2], [2, 2]]) put(a + p, b + q, k > .75 ? '#ffd27a' : '#86a9ff'); }
     g.putImageData(new ImageData(data, W, H), 0, 0);
   };

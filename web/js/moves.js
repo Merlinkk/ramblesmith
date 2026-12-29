@@ -2,7 +2,7 @@
 // step(s, L) gives one moment, s seconds in. L says where things are: x (him), anvil, stool, base, t (the clock) and, in the scene, forge and bin.
 // A moment is a pose, plus: heat (the metal on the anvil, null for none), resting (his hammer is put down), over (something to draw on top), dim (how far the fire sinks).
 import { clamp, ease, mix } from './pixels.js';
-import { BALL, BOOK, BOOK_PAINT, drops, metal, MUG, MUG_PAINT, PAGE, PAPER, SCROLL, SCROLL_PAINT, shout, snore, snot } from './props.js';
+import { BALL, BOOK, BOOK_PAINT, CREAM, drops, metal, MUG, MUG_PAINT, PAGE, PAPER, SCROLL, SCROLL_PAINT, shout, snore, snot } from './props.js';
 import { blend, idle, inspect, K, lay, listen, lob, read, reach, SEAT, slump, stare, startle, strike, think, walk, wipe } from './smith.js';
 
 export const BEAT = 1.35;
@@ -59,6 +59,12 @@ const MOVES_LIST = [
   { id: 'reach', name: 'Reaches up', when: 'Your page is rolling up', group: 'When you send it', secs: 1.05, step: (s, L) => ({ pose: reach(L.x, L.t), resting: true, heat: .1 }) },
   { id: 'scroll', name: 'Reads your scroll', when: 'He’s caught it', group: 'When you send it', secs: 1.5, step(s, L) { const pose = inspect(L.x, L.t, s / 1.5); pose.carry = held((place, at) => at(-15, -28), SCROLL, SCROLL_PAINT, -6, -3); return { pose, heat: .05, resting: true }; } },
   { id: 'throw', name: 'Throws it in the forge', when: 'Right after', group: 'When you send it', secs: 1.7, step(s, L) { const k = clamp(s / THROW), pose = lob(L.x, k); if (k < .62) pose.carry = held((place, at) => at(pose.near.at[0] - 2, pose.near.at[1] - 2), SCROLL, SCROLL_PAINT, -6, -3); return { pose, heat: null, resting: true, thrown: k >= .62 ? (s - THROW * .62) / .62 : null }; } },
+  { id: 'toss', name: 'Bins your page', when: 'You press the cross. He doesn’t judge', group: 'When you send it', secs: 2.9, step(s, L) {
+    const dir = L.toss ?? 1, shake = s > .5 && s < 1 ? Math.sin(s * 40) * .7 : 0, k = clamp((s - 1.1) / THROW), ball = held((place, at) => at(-14, -27), BALL, CREAM, -3, -3);
+    if (k === 0) return { pose: { ...inspect(L.x, L.t, 0), dir, eye: shake ? 'shut' : 'half', near: { at: [-11 + shake, -25] }, far: { at: [-12.5 - shake, -25] }, carry: ball }, heat: .05, resting: true };
+    const pose = lob(L.x, k), air = s - 1.1 - THROW * .62; if (k < .62) pose.carry = held((place, at) => at(pose.near.at[0] - 2, pose.near.at[1] - 2), BALL, CREAM, -3, -3);
+    return { pose: { ...blend(pose, idle(L.x, L.t), ease(clamp((s - 2.4) / .5))), dir }, heat: .05, resting: true, ball: air >= 0 ? air / .85 : null, paint: CREAM };
+  } },
   { id: 'pickup', name: 'Picks his hammer up', when: 'Back to work', group: 'When you send it', secs: .55, step: pickUp },
 
   { id: 'sweat', name: 'Fakes the sweat', when: 'Just before morning. For the CCTV tape', group: 'In the morning', secs: 7.5, bucket: true, step(s, L) {

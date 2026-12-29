@@ -8,6 +8,8 @@
     "node": ">=24"
   },
   "scripts": {
+    "start": "node server/server.js",
+    "night": "node server/shift.js",
     "forge": "node forge/cli.js",
     "test": "node --test"
   }

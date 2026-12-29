@@ -29,12 +29,13 @@
         <div class="face" data-name="check" role="group" aria-labelledby="check-title">
           <div class="top"><h2 id="check-title">Did he hear you right?</h2><small class="tally"></small></div>
           <div class="script" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="check-title" spellcheck="false"></div>
-          <div class="row"><button type="button" class="main" data-do="send" data-cursor="Send it down|He throws it in the fire">Send it to the forge</button><button type="button" class="quiet" data-do="start" data-cursor="Say it again|This one is thrown away">Say it again</button></div>
+          <div class="row"><button type="button" class="main" data-do="send" data-cursor="Send it down|He throws it in the fire">Send it to the forge</button><button type="button" class="quiet" data-do="start" data-cursor="Say it again|This one is thrown away">Say it again</button><button type="button" class="cross" data-do="bin" data-cursor="Bin it|He won’t tell anyone" aria-label="Throw it in the bin"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></button></div>
         </div>
         <div class="face" data-name="sent" role="status">
-          <h2>Go to bed.</h2><p>He’s got it from here.</p>
-          <div class="ticket"><p><small>Order</small><b>14</b></p><p><small>Ready after</small><b>7 AM</b></p><button type="button" data-do="copy" data-cursor="Copy your link|Your story appears there">Copy your link</button></div>
-          <button type="button" class="quiet" data-do="reset" data-cursor="Another one?|He sighs quietly">Ramble about something else</button>
+          <h2 id="sent-title">Go to bed.</h2><p>He’s got it from here.</p>
+          <div class="ticket"><p><small>Order</small><b id="order">14</b></p><p><small>Ready after</small><b id="due">7 AM</b></p><button type="button" data-do="copy" data-cursor="Copy your link|Your story appears there">Copy your link</button></div>
+          <div class="row"><a class="quiet" id="watch" href="/" data-cursor="Check on him|Your story appears there too">Check on him</a>
+          <button type="button" class="quiet" data-do="reset" data-cursor="Another one?|He sighs quietly">Ramble again</button></div>
         </div>
       </div>
       <button type="button" class="type" data-do="type" data-cursor="Type it instead|Quieter for the neighbours">or type it</button>
