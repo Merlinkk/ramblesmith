@@ -21,11 +21,11 @@ if [ -z "$FLY" ]; then
   esac
   FLY="$(find_fly)"
 fi
-[ -n "$FLY" ] || { echo "The install didn't work. Copy the message above and show it to Claude."; exit 1; }
+[ -n "$FLY" ] || { echo "The install didn't work. The message above says why."; exit 1; }
 
 "$FLY" version
 if ! "$FLY" auth whoami >/dev/null 2>&1; then
   echo "Opening your browser. Approve the sign-in there, then come back here."
   "$FLY" auth login
 fi
-echo "Signed in as $("$FLY" auth whoami). You're done. Tell Claude you've signed in."
+echo "Signed in as $("$FLY" auth whoami). You're done. Next: ./deploy.sh"

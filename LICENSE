@@ -1,0 +1,11 @@
+Copyright (c) 2026 Anshul (github.com/Merlinkk). All rights reserved.
+
+This code is public so it can be read and judged. You may not copy, change,
+publish or reuse any part of it, including the characters, artwork, design and
+stories, without written permission.
+
+These parts belong to other people and keep their own licences:
+
+- web/vendor/lenis.js is Lenis, under the MIT License. See web/vendor/LENIS-LICENSE.txt.
+- web/fonts/ holds Geist and Geist Pixel, under the SIL Open Font License 1.1.
+  See web/fonts/OFL.txt.
