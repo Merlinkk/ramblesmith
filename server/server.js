@@ -1,8 +1,9 @@
 // Serves the pages, listens to rambles and takes orders. No recording is ever written down: it goes to Deepgram and is forgotten.
-import { existsSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
+import { createReadStream, existsSync } from 'node:fs';
+import { readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
+import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, constants } from 'node:zlib';
 import { words } from '../forge/checks.js';
@@ -11,7 +12,7 @@ import { reading } from './reading.js';
 import { sharing } from './sharing.js';
 
 const WEB = process.env.WEB_DIR ? resolve(process.env.WEB_DIR) : fileURLToPath(new URL('../web/', import.meta.url)), // the live site sets WEB_DIR to dist, which npm run build makes
-  KINDS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml' };
+  KINDS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.vtt': 'text/vtt; charset=utf-8' };
 const SOUND = 24 * 1024 * 1024; // ten minutes of talking, with room to spare
 const EACH = 12, EVERYONE = 60; // recordings an hour for one visitor, and a day for all of them. Sixty of the longest would cost under $5
 const GUESSES = 20, GUESSED = 1000; // tries at a ticket's three words: an hour for one visitor, and a day for all of them. There are over 15 million to guess from
@@ -69,8 +70,16 @@ export function shop({ hear, orders, shelf, deskKey, log = console, now = Date.n
     const found = shared.book(name); return found ? say(res, 200, found) : say(res, 404, { error: 'It isn’t on the shelf.' });
   }
 
+  /** Video goes out in the pieces a player asks for. Without that, nobody could skip ahead, and an iPhone wouldn't play it at all. */
+  async function film(req, res, file) {
+    let size, mtimeMs; try { ({ size, mtimeMs } = await stat(file)); } catch { return say(res, 404, { error: 'Nothing here.' }); }
+    const etag = `"${size.toString(36)}-${Math.round(mtimeMs).toString(36)}"`, head = { 'content-type': KINDS[extname(file)], 'accept-ranges': 'bytes', etag, 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff' }, asked = req.headers['if-range'] && req.headers['if-range'] !== etag ? null : req.headers.range?.match(/^bytes=(\d*)-(\d*)$/); if (req.headers['if-none-match'] === etag) { res.writeHead(304, head); return res.end(); }
+    let from = 0, to = size - 1; if (asked && (asked[1] || asked[2])) { if (asked[1]) { from = +asked[1]; if (asked[2]) to = Math.min(to, +asked[2]); } else from = Math.max(0, size - asked[2]); if (from > to || from >= size) { res.writeHead(416, { 'content-range': `bytes */${size}` }); return res.end(); } head['content-range'] = `bytes ${from}-${to}/${size}`; }
+    res.writeHead(head['content-range'] ? 206 : 200, { ...head, 'content-length': to - from + 1 }); if (req.method === 'HEAD') return res.end(); await pipeline(createReadStream(file, { start: from, end: to }), res).catch(() => {}); // they closed it, or skipped ahead
+  }
+
   async function page(req, res, path) {
-    const file = /^\/(s|shelf)\/[\w-]+$/.test(path) ? join(WEB, 'story.html') : path === '/desk' ? join(WEB, 'desk.html') : normalize(join(WEB, path.endsWith('/') ? `${path}index.html` : path)), kind = KINDS[extname(file)]; if (!file.startsWith(WEB.endsWith(sep) ? WEB : WEB + sep) || !kind) return say(res, 404, { error: 'Nothing here.' });
+    const file = /^\/(s|shelf)\/[\w-]+$/.test(path) ? join(WEB, 'story.html') : path === '/desk' ? join(WEB, 'desk.html') : normalize(join(WEB, path.endsWith('/') ? `${path}index.html` : path)), kind = KINDS[extname(file)]; if (!file.startsWith(WEB.endsWith(sep) ? WEB : WEB + sep) || !kind) return say(res, 404, { error: 'Nothing here.' }); if (extname(file) === '.mp4') return film(req, res, file);
     const small = takes(req) && existsSync(`${file}.br`), named = extname(file) === '.woff2' || /-[\w-]{8}\.(js|css)$/.test(file); // files named after their contents never change, so they can be kept
     try { const found = await readFile(small ? `${file}.br` : file); res.writeHead(200, { 'content-type': kind, vary: 'accept-encoding', ...(small && { 'content-encoding': 'br' }), 'cache-control': named ? 'public, max-age=31536000, immutable' : 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...((path.startsWith('/s/') || path === '/desk') && { 'x-robots-tag': 'noindex' }) }); res.end(req.method === 'HEAD' ? undefined : found); } catch { say(res, 404, { error: 'Nothing here.' }); }
   }

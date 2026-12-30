@@ -11,3 +11,5 @@ keys/
 data/
 # Made by npm run build
 dist/
+# The origin story film. It goes to the live site with deploy.sh, and not to GitHub.
+web/film/

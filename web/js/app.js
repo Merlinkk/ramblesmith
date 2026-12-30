@@ -3,6 +3,7 @@ import './glide.js';
 import { headline } from './headline.js';
 import { clamp, noise, sheet } from './pixels.js';
 import { openLibrary, shelfOf } from './library.js';
+import { openOrigin, warmUp } from './origin.js';
 import { logo, ticket as stub } from './nav.js';
 import { BALL, CREAM, SCROLL, SCROLL_PAINT } from './props.js';
 import { ask, linkTo, mine, morningOf, remind } from './tickets.js';
@@ -34,7 +35,7 @@ function arrange(still = false) {
   hero.style.height = `${tall}px`; type.style.top = `${top + 64 + 8}px`; Object.assign(desk.style, { width: `${w}px`, height: `${h}px`, top: `${face === 'go' ? top : Math.max(24, Math.round((tall - h) / 2) - (innerWidth > 760 ? 14 : 0))}px` }); if (still) { void desk.offsetWidth; desk.classList.remove('still'); }
 }
 function show(name, focus) {
-  face = name; hero.dataset.face = name; for (const [key, el] of Object.entries(faces)) el.classList.toggle('on', key === name); arrange(); if (focus) setTimeout(() => focus.focus({ preventScroll: true }), 260);
+  face = name; hero.dataset.face = document.body.dataset.face = name; for (const [key, el] of Object.entries(faces)) el.classList.toggle('on', key === name); arrange(); if (focus) setTimeout(() => focus.focus({ preventScroll: true }), 260);
 }
 
 // ---------- listening
@@ -145,7 +146,7 @@ async function binIt() {
 function fishOut() { const { title: name, again, nodes } = kept; forget(); forge.park(true); script.replaceChildren(...nodes); $('#check-title').textContent = name; $('[data-name=check] [data-do=start]').textContent = again; tally(); show('check', script); stage.act('wait'); say('smith', 'Make up your mind.', 2.4); }
 
 const actions = {
-  start, done, cancel, send, bin: binIt, library() { if (PREVIEW) say('smith', 'Not in the preview.', 2.6); else openLibrary(); }, remind(button) { remind(ticket); button.textContent = 'Saved'; setTimeout(() => { button.textContent = 'Remind me'; }, 2400); }, type() { turn++; forget(); forge.park(true); stage.act('wait'); typing(); }, reset() { forge.park(false); show('go', $('[data-do=start]')); },
+  start, done, cancel, send, bin: binIt, origin() { if (PREVIEW) return say('smith', 'Not in the preview.', 2.6); forge.pause(true); openOrigin({ closed() { forge.pause(false); if (location.hash === '#origin') history.replaceState(null, '', location.pathname); const line = pick(['Forty-three dragons. Forty-three.', 'I still have their bags.', 'That door was a good idea.', 'They never even noticed I left.']); setTimeout(() => { if (face === 'go') say('smith', line, 3); }, 500); }, ramble() { start(); } }); }, library() { if (PREVIEW) say('smith', 'Not in the preview.', 2.6); else openLibrary(); }, remind(button) { remind(ticket); button.textContent = 'Saved'; setTimeout(() => { button.textContent = 'Remind me'; }, 2400); }, type() { turn++; forget(); forge.park(true); stage.act('wait'); typing(); }, reset() { forge.park(false); show('go', $('[data-do=start]')); },
   async copy(button) { try { await navigator.clipboard.writeText(ticket?.id ? linkTo(ticket) : location.href.split('#')[0]); button.textContent = 'Copied'; } catch { button.textContent = 'Copy it from the address bar'; } setTimeout(() => { button.textContent = 'Copy your link'; }, 2400); },
 };
 document.addEventListener('click', e => { const button = e.target.closest('[data-do]'); if (button) actions[button.dataset.do](button); });
@@ -153,5 +154,6 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && face === '
 script.addEventListener('input', () => { for (const m of script.querySelectorAll('mark')) if (m.contains(getSelection().anchorNode)) m.replaceWith(...m.childNodes); tally(); });
 script.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); });
 
+warmUp($('.origin')); if (location.hash === '#origin') setTimeout(actions.origin, 300); // a link straight to the story
 if (PREVIEW) stub('Preview', 'Not the real thing'); else stub('Not sure yet?', 'Read a story', '/shelf/the-damson-pot', 'Read one|A lighthouse, a goat and a lot of jam'); remember(); count(); forge.open(t => { if (session) listening(t); }, t => { top.draw(t); if (face === 'go') title?.draw(t); }); show('go'); headline($('h1'), calm).then(made => { title = made; title.draw(clock()); arrange(true); });
 document.fonts.ready.then(() => arrange(true)); setInterval(() => { if (!document.hidden && face === 'go') count(); }, 45_000); // somebody else may take a place

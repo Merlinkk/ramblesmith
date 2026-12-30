@@ -103,7 +103,7 @@ Then open http://localhost:4780. To let him hear and write, put a Deepgram key i
 
 ## Credits
 
-Smooth scrolling is [Lenis](https://github.com/darkroomengineering/lenis) (MIT). The fonts are [Geist and Geist Pixel](https://vercel.com/font) (Open Font License).
+Smooth scrolling is [Lenis](https://github.com/darkroomengineering/lenis) (MIT). The origin story plays in [Video.js](https://videojs.org) (Apache 2.0), and its voices are Deepgram's. The film itself isn't in this repository, so [watch it on the site](https://ramblesmith-car3r.sprites.app/#origin). The fonts are [Geist and Geist Pixel](https://vercel.com/font) (Open Font License).
 
 Two projects of mine led here. Kioku, a tool for remembering a story's details, gave me the idea, though none of its code is in here. The pixel night look comes from Skill Vault, which I made earlier the same week.
 

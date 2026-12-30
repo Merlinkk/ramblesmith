@@ -16,7 +16,7 @@ export const pageOf = el => { const r = el.getBoundingClientRect(); return { x: 
 export const until = back => { const h = Math.round((back - Date.now()) / 3_600_000); return h < 1 ? 'in less than an hour' : h === 1 ? 'in about an hour' : `in about ${h} hours`; };
 
 export function yard({ blew = () => {}, fitted = () => {}, strike = () => {}, clicked = () => false, under = () => false }) {
-  const box = $('.stage'), canvas = $('.stage canvas'), bubbles = { smith: { el: $('.say.smith'), off: 0 }, eye: { el: $('.say.eye'), off: 0 } }; let stage, g, unit = 3, mouse = null, slept = false, checked = 0, last = 0, flown = 0, visiting = false, picture = null, area = null, inside = { at: 0, till: 0, yes: false };
+  const box = $('.stage'), canvas = $('.stage canvas'), bubbles = { smith: { el: $('.say.smith'), off: 0 }, eye: { el: $('.say.eye'), off: 0 } }; let stage, g, paused = false, unit = 3, mouse = null, slept = false, checked = 0, last = 0, flown = 0, visiting = false, picture = null, area = null, inside = { at: 0, till: 0, yes: false };
   // Asking the browser where the scene is makes it stop and work out the layout, so it's asked once a picture.
   const where = () => area ??= canvas.getBoundingClientRect(); addEventListener('scroll', () => { area = null; }, { passive: true });
   const place = ([x, y]) => { const r = where(); return { x: r.left + scrollX + x * unit, y: r.top + scrollY + y * unit }; }, inScene = (x, y) => { const r = where(); return [(x - r.left) / unit, (y - r.top) / unit]; };
@@ -76,6 +76,8 @@ export function yard({ blew = () => {}, fitted = () => {}, strike = () => {}, cl
 
   return {
     place, say, hush, eyes, /** Sends the Foreman to his corner, or lets him go. */ park(on) { eyes.park(on ? corner : null); },
+    /** Nothing moves while something else covers the page. */
+    pause(on) { paused = on; },
     /** The fire is out until `when`, or lit again when that's 0. The Foreman explains it the first time. */
     chill,
     /** The next thing he throws in blows up the forge, because there's no heat until `when`. */
@@ -88,7 +90,7 @@ export function yard({ blew = () => {}, fitted = () => {}, strike = () => {}, cl
     /** Sizes the scene and keeps it moving. before and after run around every picture. */
     open(before = () => {}, after = () => {}) {
       fit(); addEventListener('resize', fit);
-      (function loop(now) { requestAnimationFrame(loop); if (document.hidden || now - flown < (calm.matches ? 480 : 12)) return; area = null; const away = where().bottom < -60; if (away && !visiting) return;
+      (function loop(now) { requestAnimationFrame(loop); if (paused || document.hidden || now - flown < (calm.matches ? 480 : 12)) return; area = null; const away = where().bottom < -60; if (away && !visiting) return;
         // The scene is drawn thirty times a second, which suits it. The Foreman flies at the screen's own speed, or he'd look jerky beside a smooth scroll.
         const t = clock(); flown = now; if (!away && now - last >= 31) { last = now; before(t); draw(t); after(t); } eyes.frame(t, mouse, calm.matches); moveBubbles(t); })(0);
     },

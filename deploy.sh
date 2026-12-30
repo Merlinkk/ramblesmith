@@ -17,7 +17,7 @@ echo "Packing the site..."
 [ -d node_modules/rolldown ] || npm install --no-fund --no-audit
 npm run --silent build
 echo "Copying to $SPRITE..."
-tar -czf - deploy.sh build.js dist package.json forge server web shelf samples test | "$FLY" sprites exec -s "$SPRITE" --stdin -- sh -c "rm -rf $APP.new && mkdir -p $APP.new $DATA && tar -xzf - -C $APP.new"
+tar -czf - --exclude=web/film deploy.sh build.js dist package.json forge server web shelf samples test | "$FLY" sprites exec -s "$SPRITE" --stdin -- sh -c "rm -rf $APP.new && mkdir -p $APP.new $DATA && tar -xzf - -C $APP.new"
 echo "Testing it there..."
 "$FLY" sprites exec -s "$SPRITE" --dir "$APP.new" -- sh -c 'npm test > test.log 2>&1; ok=$?; grep -E "(pass|fail) [0-9]+$" test.log; [ $ok = 0 ] || tail -40 test.log; exit $ok'
 [ -z "$CHECK" ] || { echo "It works there. Nothing was switched on."; exit 0; }

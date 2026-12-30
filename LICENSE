@@ -7,5 +7,7 @@ stories, without written permission.
 These parts belong to other people and keep their own licences:
 
 - web/vendor/lenis.js is Lenis, under the MIT License. See web/vendor/LENIS-LICENSE.txt.
+- web/vendor/player.js is part of Video.js, under the Apache License 2.0.
+  See web/vendor/VIDEOJS-LICENSE.txt.
 - web/fonts/ holds Geist and Geist Pixel, under the SIL Open Font License 1.1.
   See web/fonts/OFL.txt.
