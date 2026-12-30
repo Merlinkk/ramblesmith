@@ -1,6 +1,7 @@
 {
  "state": "ready",
  "placed": 1798585357505,
+ "due": 1798594200000,
  "book": {
   "title": "The Damson Pot",
   "blurb": "An old woman running a lighthouse that no one remembers is finding unexpected mail in the wash.",
@@ -731,6 +732,7 @@
     "who": "smith",
     "type": "woke",
     "say": "Starts work on the ramble.",
+    "safe": "He read your ramble.",
     "words": 236
    },
    {
@@ -739,6 +741,7 @@
     "who": "smith",
     "type": "listened",
     "say": "Pulls 6 ideas out of the ramble.",
+    "safe": "He found 6 ideas in it.",
     "model": "gemini/gemini-3.5-flash-lite"
    },
    {
@@ -747,6 +750,12 @@
     "who": "smith",
     "type": "planned",
     "say": "Heats up three plans: The Jam-Jar Oracle; The Inspector's Audit; The Clerk of Sunken Things.",
+    "safe": "He planned three different stories.",
+    "notes": [
+     "The Jam-Jar Oracle: To apologize to the SS Mary-Deare for missing its distress signal forty years ago.",
+     "The Inspector's Audit: To consume the high-fiber 'blue-ink' letters Odalys leaves on the railing.",
+     "The Clerk of Sunken Things: To close the lighthouse file once and for all without having to visit the island."
+    ],
     "model": "gemini/gemini-3-flash-preview"
    },
    {
@@ -771,6 +780,7 @@
     "who": "foreman",
     "type": "kept",
     "say": "Keeps \"The Jam-Jar Oracle\". It anchors the story in Odalys's forty-year guilt, turning her desperate ritual into a cold mechanical error.",
+    "safe": "The Foreman binned two of them.",
     "model": "gemini/gemini-3.6-flash"
    },
    {
@@ -779,6 +789,7 @@
     "who": "smith",
     "type": "drafted",
     "say": "Finishes draft 1, 3793 words.",
+    "safe": "He finished a first draft, 3,793 words.",
     "words": 3793,
     "version": 1,
     "model": "gemini/gemini-4-helium"
@@ -789,6 +800,9 @@
     "who": "foreman",
     "type": "guessed",
     "say": "Reads the first part only, and guesses: Trevor reveals he is the 'clerk' who found her jars in the automated intake and wrote the reply out of curiosity. He decides to leave her off the official report, choosing to maintain the correspondence and her quiet squatting rather than dismantle the last human element of the rock.",
+    "notes": [
+     "He was 85% sure."
+    ],
     "version": 1,
     "model": "gemini/gemini-3-flash-preview"
    },
@@ -798,6 +812,13 @@
     "who": "foreman",
     "type": "rejected",
     "say": "A predictable mercy, but the mechanics of the drainpipe save it from being mere sentiment.",
+    "safe": "The Foreman sent it back.",
+    "notes": [
+     "'Everything beneath that was pulp.' - Describe the ink-bleed and the smell of wet paper instead of naming the texture.",
+     "'The official enquiry notes the East Rock beam held steady...' - The 42-mile distance makes her guilt feel unearned; tighten the geography to keep the stakes local.",
+     "'I have mislaid the original of this notice twice now.' - This is too explicit; his presence and the jam already signal his complicity.",
+     "'Odalys stood very still with her boot wet at the heel.' - The image of the trapped jars is the story's mechanical heart; let her look at them longer."
+    ],
     "version": 1,
     "model": "gemini/gemini-3-flash-preview"
    },
@@ -807,6 +828,7 @@
     "who": "smith",
     "type": "rewrote",
     "say": "Puts it back in the fire. Draft 2, 3616 words.",
+    "safe": "He rewrote it. Draft 2, 3,616 words.",
     "words": 3616,
     "version": 2,
     "model": "gemini/gemini-4-helium"
@@ -817,6 +839,9 @@
     "who": "foreman",
     "type": "guessed",
     "say": "Reads the first part only, and guesses: Trevor realizes the 'sump alarm' was triggered by the jam jars he has been fishing out and answering from his desk on the mainland. He chooses to report the station as empty and functional, leaving Odalys to her routine while ensuring the automated supply drops continue to include better jam.",
+    "notes": [
+     "He was 85% sure."
+    ],
     "version": 2,
     "model": "gemini/gemini-3-flash-preview"
    },
@@ -826,6 +851,12 @@
     "who": "foreman",
     "type": "passed",
     "say": "The impossible reply is a sharp pivot that saves the story from being merely a study of isolation.",
+    "safe": "The Foreman let it through.",
+    "notes": [
+     "Behind the louvered pantry vent a small green diode winked steadily. - This electronic detail feels too modern for the established atmosphere.",
+     "Maintenance is bringing bolt cutters to clear the south culvert grate - Trevor's note explains the jars' location too explicitly; let the visual reveal carry the weight.",
+     "The SS Mary-Deare lost her rudder chain - The specific mechanical failure of the ship is less compelling than the mystery of the respondent."
+    ],
     "version": 2,
     "model": "gemini/gemini-3-flash-preview"
    },
@@ -835,6 +866,12 @@
     "who": "smith",
     "type": "mended",
     "say": "Mends 3 small things the Foreman pointed at.",
+    "safe": "He mended the small things.",
+    "notes": [
+     "Behind the louvered pantry vent a small green diode winked steadily. - This electronic detail feels too modern for the established atmosphere.",
+     "Maintenance is bringing bolt cutters to clear the south culvert grate - Trevor's note explains the jars' location too explicitly; let the visual reveal carry the weight.",
+     "The SS Mary-Deare lost her rudder chain - The specific mechanical failure of the ship is less compelling than the mystery of the respondent."
+    ],
     "model": "gemini/gemini-4-helium"
    },
    {
@@ -843,6 +880,7 @@
     "who": "smith",
     "type": "finished",
     "say": "Finishes \"The Damson Pot\" with draft 2.",
+    "safe": "He put a cover on it.",
     "version": 2,
     "model": "gemini/gemini-3.5-flash-lite"
    },

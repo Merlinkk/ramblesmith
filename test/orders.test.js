@@ -8,6 +8,7 @@ import { titled } from '../forge/checks.js';
 import { allowanceDay, goodZone, morning, nextAllowance, orderBook } from '../server/orders.js';
 import { shop } from '../server/server.js';
 import { shift } from '../server/shift.js';
+import { WORDS } from '../server/words.js';
 
 const quiet = { info() {}, error() {} }, folders = [], open = [], HOUR = 3_600_000, at = s => Date.parse(s), RAMBLE = 'so there is this lighthouse keeper and she writes letters to ships that already sank and one night one of them writes back to her';
 after(() => { open.forEach(s => s.close()); folders.forEach(f => rmSync(f, { recursive: true, force: true })); });
@@ -21,7 +22,8 @@ test('ready at seven the next morning, wherever they are', () => {
   assert.equal(goodZone('Mars/Base'), 'UTC'); assert.equal(goodZone(7), 'UTC'); assert.equal(goodZone('Asia/Kolkata'), 'Asia/Kolkata');
 });
 test('five a night, then the next night, then no more', () => {
-  const { orders } = book('2026-12-30T18:00:00Z'), made = Array.from({ length: 16 }, () => orders.place(RAMBLE, 'Asia/Kolkata')); assert.deepEqual(made.map(o => o && new Date(o.due).toISOString().slice(8, 10)), [...Array(5).fill('31'), ...Array(5).fill('01'), ...Array(5).fill('02'), null]);
+  const { orders } = book('2026-12-30T18:00:00Z', { nights: 3 }), made = Array.from({ length: 16 }, () => orders.place(RAMBLE, 'Asia/Kolkata')); assert.deepEqual(made.map(o => o && new Date(o.due).toISOString().slice(8, 10)), [...Array(5).fill('31'), ...Array(5).fill('01'), ...Array(5).fill('02'), null]);
+  assert.equal(orders.ahead(made[7]), 7); assert.equal(orders.opening('Asia/Kolkata'), null);
   assert.deepEqual(made.slice(0, 15).map(o => o.number), Array.from({ length: 15 }, (_, i) => i + 1)); assert.equal(new Set(made.slice(0, 15).map(o => o.id)).size, 15);
 });
 test('a shouted title is calmed down, and the rest are left alone', () => { assert.equal(titled('THE POT OF JAM'), 'The Pot of Jam'); assert.equal(titled('Under-Tens Go Free'), 'Under-Tens Go Free'); assert.equal(titled('1987'), '1987'); });
@@ -53,3 +55,15 @@ test('an order goes in, keeps its secrets while he works, and comes out as a sto
   for (const bad of ['nope', '..%2f..%2forders', 'aaaaaaaaaaaaaaaa']) assert.equal((await fetch(`${url}/api/orders/${bad}`)).status, 404); assert.equal((await fetch(`${url}/api/orders`)).status, 404, 'orders are never listed');
   assert.equal((await post(RAMBLE)).status, 201); assert.equal((await post(RAMBLE)).status, 201); assert.equal((await post(RAMBLE)).status, 429);
 });
+
+test('the counter says how many places are left, and for which morning', () => {
+  const { orders } = book('2026-12-30T18:00:00Z'); assert.deepEqual([orders.opening('Asia/Kolkata').left, orders.opening('Asia/Kolkata').wait], [5, 0]); for (let i = 0; i < 5; i++) orders.place(RAMBLE, 'Asia/Kolkata');
+  const next = orders.opening('Asia/Kolkata'); assert.deepEqual([next.left, next.wait, new Date(next.due).toISOString()], [5, 1, '2027-01-01T01:30:00.000Z']);
+});
+test('three words get you back, however you type them', async () => {
+  assert.equal(new Set(WORDS).size, WORDS.length); assert.ok(WORDS.length >= 250 && WORDS.every(w => /^[a-z]{3,9}$/.test(w)), String(WORDS.length));
+  const { orders, clock } = book('2026-12-30T18:00:00Z'), o = orders.place(RAMBLE, 'Asia/Kolkata'), s = shop({ orders, log: quiet, now: () => clock.t }).listen(0, '127.0.0.1'); open.push(s); await once(s, 'listening'); const ask = said => fetch(`http://127.0.0.1:${s.address().port}/api/find`, { method: 'POST', body: JSON.stringify({ words: said }) });
+  assert.match(o.words, /^[a-z]+ [a-z]+ [a-z]+$/); for (const said of [o.words, o.words.toUpperCase(), `  ${o.words.split(' ').join(', ')}. `, o.words.replaceAll(' ', '-')]) { const r = await ask(said); assert.equal(r.status, 200); assert.equal((await r.json()).id, o.id); }
+  for (const bad of ['', 'nope nope nope', null, o.words.split(' ')[0]]) assert.equal((await ask(bad)).status, 404); let last; for (let i = 0; i < 20; i++) last = (await ask('a b c')).status; assert.equal(last, 429); clock.t += HOUR + 1; assert.equal((await ask(o.words)).status, 200);
+});
+test('orders from before tickets had words are given some', () => { const { orders, dir } = book('2026-12-30T18:00:00Z'), o = orders.place(RAMBLE, 'Asia/Kolkata'); orders.update(o.id, { words: undefined }); assert.match(orderBook(dir).find(o.id).words, /^[a-z]+ [a-z]+ [a-z]+$/); });

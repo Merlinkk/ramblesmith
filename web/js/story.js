@@ -1,31 +1,36 @@
 // The page behind a ticket: how he's getting on, then the story.
 import { cover, TALL, WIDE } from './cover.js';
+import { glide } from './glide.js';
+import { openLibrary, shelfOf } from './library.js';
 import { logo, ticket as stub } from './nav.js';
+import { tape } from './tape.js';
+import { morningOf as ready, remind } from './tickets.js';
 import { yard } from './yard.js';
 
 const $ = (selector, from = document) => from.querySelector(selector), make = (tag, text = '', name) => Object.assign(document.createElement(tag), { textContent: text, ...(name && { className: name }) });
 const [, shelf, name] = location.pathname.match(/^\/(s|shelf)\/([\w-]+)$/)?.map((v, i) => i === 1 ? v === 'shelf' : v) ?? [];
-const hour = t => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }), ready = t => { const d = new Date(t), far = d - Date.now() > 24 * 3_600_000; return `${far ? `${d.toLocaleDateString('en-US', { weekday: 'short' })} ` : ''}${d.toLocaleTimeString('en-US', { hour: 'numeric', ...(d.getMinutes() && { minute: '2-digit' }) })}`; };
+const hour = t => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 /** Straight quotes become curly ones. */
 const curly = s => s.replace(/(^|[\s([{—–-])"/g, '$1“').replace(/"/g, '”').replace(/(^|[\s([{—–“-])'/g, '$1‘').replace(/'/g, '’').replace(/\s--\s|--/g, '—');
 /** Only *italics* and **bold** mean anything. The rest is plain text. */
 const write = (el, text) => { el.append(...curly(text).split(/(\*\*[^*\n]+\*\*|\*[^*\n]+\*|\b_[^_\n]+_\b)/).filter(Boolean).map(bit => /^\*\*.+\*\*$/.test(bit) ? make('strong', bit.slice(2, -2)) : /^[*_].+[*_]$/.test(bit) ? make('em', bit.slice(1, -1)) : document.createTextNode(bit))); return el; };
 
 // ---------- the scene
-let stage, scene = ''; const top = logo();
+let stage, scene = '', own = [], order = null, film = null; const top = logo();
 const forge = yard({
-  fitted(made, unit, fresh) { stage = made; if (fresh && scene) { const was = scene; scene = ''; act(was); } },
+  fitted(made, unit, fresh) { stage = made; stage.own = own; if (fresh && scene) { const was = scene; scene = ''; act(was); } },
   under: y => !$('.wait').hidden && y < $('.wait').offsetTop + $('.wait').offsetHeight - 40, // the Foreman mustn't talk over the ticket
-  clicked(thing) { if (!thing.real && thing.id !== 'fresh') return false; location.href = thing.real ? '/shelf/under-tens-go-free' : '/shelf/the-damson-pot'; return true; },
+  clicked(thing) { const go = thing.href ?? (thing.real ? '/shelf/under-tens-go-free' : thing.id === 'fresh' ? '/shelf/the-damson-pot' : null); if (go) location.href = go; else if (thing.id === 'shelf' || thing.id === 'stack' || thing.id.startsWith('book-')) openLibrary(); else return false; return true; },
 });
 const { say } = forge;
+shelfOf().then(all => { own = all.filter(o => o.state === 'ready').map(o => ({ title: o.title, href: `/s/${o.id}` })); if (stage) stage.own = own; });
 function act(what) { if (scene === what) return; scene = what; if (!stage) return; if (what !== 'work') stage.act(what); else if (stage.mode !== 'work') stage.act('leave'); }
 /** The scene starts once the page knows what it's showing, or the Foreman would begin in the wrong place. */
 const begin = () => { if (!stage) forge.open(() => {}, top.draw); };
 
 // ---------- waiting
 const LOOK = {
-  waiting: o => o.begins > Date.now() + 90_000 ? ['In the pile.', `He starts around ${hour(o.begins)}. Go to bed.`, 'wait'] : ['You’re next.', 'Any minute now. He’s putting it off.', 'wait'],
+  waiting: o => o.begins > Date.now() + 90_000 ? ['In the pile.', `${o.ahead ? `${o.ahead} before you. ` : ''}He starts around ${o.begins - Date.now() > 20 * 3_600_000 ? `${new Date(o.begins).toLocaleDateString('en-US', { weekday: 'long' })}, ` : ''}${hour(o.begins)}.`, 'wait'] : o.ahead ? ['In the pile.', `${o.ahead} before you. He’s getting there.`, 'wait'] : ['You’re next.', 'Any minute now. He’s putting it off.', 'wait'],
   working: () => ['He’s on it.', 'Close this if you like. It’ll keep.', 'work'],
   stuck: () => ['Dropped it.', 'Something went wrong three times in a row, so this one won’t be finished. Your ramble is still here, and he’s sorry.', 'wait'],
 };
@@ -38,14 +43,20 @@ function remark(o) {
 }
 function waiting(o) {
   remark(o);
-  const [title, line, doing] = LOOK[o.state](o); $('.wait').hidden = false; $('.wait h1').textContent = title; $('.wait .lead').textContent = line; $('.number').textContent = o.number; $('.due').textContent = ready(o.due); document.title = `${title} | Ramblesmith`; act(doing);
+  const [title, line, doing] = LOOK[o.state](o); $('.wait').hidden = false; $('.wait h1').textContent = title; $('.wait .lead').textContent = line; $('.number').textContent = o.number; $('.due').textContent = ready(o.due); $('.wait .keep').hidden = !o.words || o.state === 'stuck'; for (const el of document.querySelectorAll('.three')) el.textContent = o.words ?? ''; document.title = `${title} | Ramblesmith`; act(doing);
   $('.progress').replaceChildren(...o.progress.map(p => { const li = make('li'); li.append(make('time', hour(p.at)), make('span', p.say)); return li; }));
   $('.latest').textContent = o.state === 'working' ? o.progress.at(-1)?.say ?? '' : ''; $('.sofar').hidden = !o.progress.length;
 }
 
 // ---------- reading
-const AFTER = { anvil: 'Then he read it out loud to his anvil and cried.', speech: 'Then he practised an award speech into his hammer.', nap: 'Then he fell asleep with the book on his face.', sweat: 'Then he splashed water on his face, just before morning, to look sweaty.' };
-function reading({ number, placed, note, book: b }) {
+/** Whether they've read it. Until most of the story has been on screen, anything that gives it away stays covered. */
+let finished = false;
+function follow(which) {
+  const read = () => { try { return JSON.parse(localStorage.getItem('read')) ?? []; } catch { return []; } }, done = () => { finished = true; $('.night').classList.remove('covered'); try { if (!read().includes(which)) localStorage.setItem('read', JSON.stringify([which, ...read()].slice(0, 60))); } catch {} };
+  if (read().includes(which)) return done(); $('.night').classList.add('covered'); const all = [...document.querySelectorAll('.pages > p')], seen = new Set(), watch = new IntersectionObserver(list => { if (glide.away) return; for (const e of list) if (e.isIntersecting) seen.add(e.target); if (seen.size >= all.length * .7) { watch.disconnect(); done(); } }); for (const p of all) watch.observe(p);
+}
+function reading({ number, placed, due, words, note, book: b }) {
+  for (const el of document.querySelectorAll('.three')) el.textContent = words ?? ''; $('.end .keep').hidden = !words;
   const you = shelf ? 'they' : 'you', your = shelf ? 'their' : 'your', long = Math.max(...b.title.split(/\s+/).map(w => w.length)), first = b.night[0], end = b.night.findLast(e => e.type === 'finished') ?? b.night.at(-1);
   $('.wait').hidden = $('.sofar').hidden = true; $('.book').hidden = false; document.body.classList.add('reading'); document.title = `${b.title} | Ramblesmith`; act('morning');
   // The cover goes in as a picture, because some browsers never show a canvas that was only drawn once.
@@ -57,20 +68,23 @@ function reading({ number, placed, note, book: b }) {
   const opening = pages.firstElementChild; if (/^\p{L}/u.test(opening?.textContent ?? '')) opening.classList.add('cap'); // a big first letter, unless somebody is talking
   find = shelf ? 'Find their ideas in it' : 'Find my ideas in it'; $('.made button').textContent = find; $('.made button').dataset.cursor = `${find}|Where each one ended up`; $('.made span').textContent = told.size === b.ideas.length ? `All ${told.size} made it in` : `${told.size} of ${b.ideas.length} made it in`; write($('.ask p'), b.question);
   const minutes = first && end ? Math.max(1, Math.round((end.at - first.at) / 60_000)) : 0, lines = Map.groupBy(b.tape?.bubbles ?? [], x => x.event); $('.took').textContent = note ?? (minutes ? `It took him ${minutes < 120 ? `${minutes} minute${minutes > 1 ? 's' : ''}` : `${Math.round(minutes / 60)} hours`}. He’ll tell you it took all night.` : '');
-  $('.night ol').replaceChildren(...b.night.map(e => { const li = make('li', '', `by-${e.who}`), box = make('div'); box.append(make('p', curly(e.say ?? '')), ...(e.model ? [make('small', e.model.split('/').pop())] : []), ...(lines.get(e.n) ?? []).map(x => make('q', curly(x.line), x.who === 'foreman' ? 'eye' : ''))); li.append(make('time', hour(e.at)), box); return li; }));
-  $('.after').textContent = AFTER[b.tape?.antic] ?? ''; $('.said summary').textContent = shelf ? 'What they actually said' : 'What you actually said'; $('.said p').textContent = b.ramble; setTimeout(() => say('smith', shelf ? 'Go on. That one’s finished.' : 'Here. Read it quietly.', 6), 700); setTimeout(() => say('eye', b.passed ? 'It is acceptable.' : 'I did not approve this.', 3), 5200);
+  $('.night ol').replaceChildren(...b.night.map(e => { const li = make('li', '', `by-${e.who}`), box = make('div'); const told = make('p'); told.append(make('span', curly(e.say ?? ''))); if (!['woke', 'listened', 'drafted', 'slept'].includes(e.type)) told.firstChild.dataset.spoils = ''; box.append(told, ...(e.model ? [make('small', e.model.split('/').pop())] : []), ...(lines.get(e.n) ?? []).map(x => { const q = make('q', '', x.who === 'foreman' ? 'eye' : ''), said = make('span', curly(x.line)); if (x.spoils) said.dataset.spoils = ''; q.append(said); return q; })); li.append(make('time', hour(e.at)), box); return li; }));
+  film = tape($('.cctv'), { book: shelf ? { ...b, night: b.night.map(e => ({ ...e, safe: e.safe?.replace('your ramble', 'the ramble') })) } : b, due, covered: () => !finished }); follow(name);
+  $('.said summary').textContent = shelf ? 'What they actually said' : 'What you actually said'; $('.said p').textContent = b.ramble; setTimeout(() => say('smith', shelf ? 'Go on. That one’s finished.' : 'Here. Read it quietly.', 6), 700); setTimeout(() => say('eye', b.passed ? 'It is acceptable.' : 'I did not approve this.', 3), 5200);
 }
 function lost(title, line) { $('.wait').hidden = false; $('.wait .ticket').hidden = true; $('.wait h1').textContent = title; $('.wait .lead').textContent = line; act('wait'); begin(); }
 
 let shown = '', find = '';
 async function look() {
   let o; try { const reply = await fetch(`/api/${shelf ? 'shelf' : 'orders'}/${name}`); if (reply.status === 404) return lost('Never heard of it.', 'Check the link. It’s long, and every letter counts.'); if (!reply.ok) throw 0; o = await reply.json(); } catch { if (!shown) lost('The door’s stuck.', 'Trying again in a moment.'); return void setTimeout(look, 10_000); }
-  $('.wait .ticket').hidden = false; if (o.state === 'ready') { shown = 'book'; reading(o); return begin(); } shown = o.state; waiting(o); begin(); if (o.state !== 'stuck') setTimeout(look, o.state === 'working' ? 8_000 : 30_000);
+  $('.wait .ticket').hidden = false; if (o.state === 'ready') { shown = 'book'; order = { ...o, id: name }; reading(o); return begin(); } shown = o.state; order = { ...o, id: name }; waiting(o); begin(); if (o.state !== 'stuck') setTimeout(look, o.state === 'working' ? 8_000 : 30_000);
 }
 name ? look() : lost('Never heard of it.', 'Check the link. It’s long, and every letter counts.');
 document.addEventListener('click', async e => {
   const button = e.target.closest('[data-do]'); if (!button) return;
   if (button.dataset.do === 'made') { const on = button.getAttribute('aria-pressed') !== 'true'; button.setAttribute('aria-pressed', on); button.textContent = on ? 'Just the story' : find; $('.pages').classList.toggle('shown', on); return; }
-  const was = button.textContent; try { await navigator.clipboard.writeText(location.href); button.textContent = 'Copied'; } catch { button.textContent = 'Copy it from the address bar'; } setTimeout(() => { button.textContent = was; }, 2400);
+  if (button.dataset.do === 'watch') { await glide.to($('.night'), { offset: 24 }); film?.play(); return; }
+  const was = button.textContent; if (button.dataset.do === 'remind') { remind(order); button.textContent = 'Saved'; setTimeout(() => { button.textContent = was; }, 2400); return; }
+  try { await navigator.clipboard.writeText(location.href); button.textContent = 'Copied'; } catch { button.textContent = 'Copy it from the address bar'; } setTimeout(() => { button.textContent = was; }, 2400);
 });
 stub('Got another one?', 'Ramble again', '/', 'Another one?|He sighs quietly');

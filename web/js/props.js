@@ -6,6 +6,7 @@ export const SCROLL = ['.oPPPPPPPPPo.', 'oOPPPPPPPPPOo', 'oOPlllPllPPOo', 'oOPll
 export const PAGE = ['PPPPPPP', 'PkkkkPP', 'PPPPPPP', 'PkkkPPP', 'PPPPPPP', 'PkkkkkP', 'PPPPPPS', 'PPPPPSS'];
 export const MUG = ['.kkkk..', 'wwwwww.', 'wwrrwwo', 'wwrrw.o', 'wwwwwwo', '.wwww..'], MUG_PAINT = { k: '#5c2a1c', w: '#e6edff', r: '#ff8a2b', o: '#bcd0ff' };
 export const BOOK = ['oooooooooooo.', 'oOOOOOOOOOOoP', 'oOffffffffOoP', 'oOfOOOOOOfOoP', 'oOfOffffOfOoP', 'oOfOOOOOOfOoP', 'oOffffffffOoP', 'oOOOOOOOOOOoP', 'ooooooooooooP', '.PPPPPPPPPPPP'], BOOK_PAINT = { o: '#a83c18', O: '#d4501c', f: '#ffd27a', P: '#fff6dc' };
+export const OPEN = ['CPPPP.PPPPC', 'CPllPPPllPC', 'CPPPPPPPPPC', 'CPllPPPllPC', 'CCPPPPPPPCC', '..CCCCCCC..'], OPEN_PAINT = { C: '#d4501c', P: '#fff6dc', l: '#c98a5a' };
 const Z = { 3: ['XXX', '.X.', 'XXX'], 5: ['XXXXX', '...X.', '..X..', '.X...', 'XXXXX'], 7: ['XXXXXXX', 'XXXXXXX', '....XX.', '...XX..', '.XX....', 'XXXXXXX', 'XXXXXXX'] };
 
 const wood = (X, Y, l, r, top) => top === 1 ? '#86a9ff' : l === 1 ? '#7a2412' : r === 1 ? '#4a78ea' : '#16307f';

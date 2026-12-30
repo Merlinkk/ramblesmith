@@ -2,7 +2,7 @@
 // step(s, L) gives one moment, s seconds in. L says where things are: x (him), anvil, stool, base, t (the clock) and, in the scene, forge and bin.
 // A moment is a pose, plus: heat (the metal on the anvil, null for none), resting (his hammer is put down), over (something to draw on top), dim (how far the fire sinks).
 import { clamp, ease, mix } from './pixels.js';
-import { BALL, BOOK, BOOK_PAINT, CREAM, drops, metal, MUG, MUG_PAINT, PAGE, PAPER, SCROLL, SCROLL_PAINT, shout, snore, snot } from './props.js';
+import { BALL, BOOK, BOOK_PAINT, CREAM, drops, metal, MUG, MUG_PAINT, OPEN, OPEN_PAINT, PAGE, PAPER, SCROLL, SCROLL_PAINT, shout, snore, snot } from './props.js';
 import { blend, idle, inspect, K, lay, listen, lob, read, reach, SEAT, slump, stare, startle, strike, think, walk, wipe } from './smith.js';
 
 export const BEAT = 1.35;
@@ -67,7 +67,19 @@ const MOVES_LIST = [
   } },
   { id: 'pickup', name: 'Picks his hammer up', when: 'Back to work', group: 'When you send it', secs: .55, step: pickUp },
 
-  { id: 'sweat', name: 'Fakes the sweat', when: 'Just before morning. For the CCTV tape', group: 'In the morning', secs: 7.5, bucket: true, step(s, L) {
+  { id: 'cry', name: 'Reads it to his anvil', when: 'He’s finished, and the story suits it', group: 'After work, on the tape', secs: 6, step(s, L) {
+    const sob = clamp((s - 2.4) / .6), shake = Math.sin(s * 24) * .5 * sob;
+    return { pose: { ...idle(L.x, L.t), lean: 1.6 + sob * 2, dip: sob * 2 + shake, nod: .25 + sob * .75 + (1 - sob) * Math.max(0, Math.sin(s * 8)) * .16, eye: sob > .5 ? 'shut' : 'half', near: { at: [-12, -23.5] }, far: { at: [-14.5, -22.5] }, carry: held((place, at) => at(-17, -27), OPEN, OPEN_PAINT, -5, -4) }, resting: true, heat: .05,
+      over({ put }, him) { if (sob) for (let i = 0; i < 5; i++) { const age = (s * 1.1 + i / 5) % 1; put(him.nose[0] + 3 + (i % 2) * 3 - age * 2, him.nose[1] - 1 + age * 15, '#e6edff'); put(him.nose[0] + 3 + (i % 2) * 3 - age * 2, him.nose[1] - 2 + age * 15, '#86a9ff'); } } };
+  } },
+  { id: 'speech', name: 'Practises his award speech', when: 'He’s finished, and the story suits it', group: 'After work, on the tape', secs: 6.4, step(s, L) {
+    const bow = Math.sin(clamp((s - 4.7) / 1.4) * Math.PI), grand = Math.sin(s * 2.2);
+    return { pose: { x: L.x, breath: Math.sin(s * 3) * .4, lean: -.4 + bow * 6, dip: bow * 3, nod: bow, up: (1 - bow) * (.25 + .25 * grand), eye: bow > .4 || Math.sin(s * 1.3) > .7 ? 'shut' : 'open', gaze: 0, sway: grand * .6, near: { at: [-11, -19] }, far: { at: [-13.5 - grand * .8, -34.5 - grand * 3.5 + bow * 12] }, tilt: 266, grip: 13 }, heat: .05 };
+  } },
+  { id: 'nap', name: 'Naps with your book on his face', when: 'He’s finished, and the story suits it', group: 'After work, on the tape', secs: 6, stool: true, step(s, L) {
+    const breath = Math.sin(L.t * 1.9); return { pose: { ...SEAT, x: L.x, lean: -2.6, up: 1, breath: breath * .8, eye: 'shut', feet: [[-8, 0], [-13, 0]], near: { at: [-5, -19] }, far: { at: [-6, -18] } }, resting: true, heat: .05, over(art, him) { art.rows(Math.round(him.nose[0] - 3), Math.round(him.nose[1] - 6 - breath * .7), OPEN, OPEN_PAINT, 7); snore(art, L.t, him.crown[0] + 6, him.crown[1] - 3); } };
+  } },
+  { id: 'sweat', name: 'Fakes the sweat', when: 'Just before morning', group: 'After work, on the tape', secs: 7.5, bucket: true, step(s, L) {
     const bent = { ...idle(L.x, L.t), lean: 6, dip: 4, nod: .8, eye: 'half', near: { at: [-9, -16.5] }, far: { at: [.5, -14] } }, up = { ...idle(L.x, L.t), up: .5, eye: 'shut', near: { at: [-10, -35] }, far: { at: [-13, -36] } };
     if (s < 1.6) return { pose: { ...idle(L.x, L.t), gaze: Math.sin(s * 4) > 0 ? 1 : -1 }, resting: true }; // is anybody looking?
     if (s < 2.5) return { pose: blend(idle(L.x, L.t), bent, ease(clamp((s - 1.6) / .5))), resting: true, over(art, him) { if (s > 2.1) drops(art, s, him.near[0], him.near[1], 5, '#5b8aff'); } };

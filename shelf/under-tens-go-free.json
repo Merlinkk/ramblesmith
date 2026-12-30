@@ -1,7 +1,7 @@
 {
  "state": "ready",
  "placed": 1798576039657,
- "note": "This was a trial run, before he had a mind of his own. Claude played both parts, so the times below are squashed together.",
+ "note": "This was a trial run, before he had a mind of his own. Claude played both parts, so the times on the tape are squashed together.",
  "book": {
   "title": "Under-Tens Go Free",
   "blurb": "Isa sells tickets for a ferry that won't take money, and tonight her most faithful passenger has run out of everything else.",
@@ -566,6 +566,7 @@
     "who": "smith",
     "type": "woke",
     "say": "Starts work on the ramble.",
+    "safe": "He read your ramble.",
     "words": 230
    },
    {
@@ -574,6 +575,7 @@
     "who": "smith",
     "type": "listened",
     "say": "Pulls 10 ideas out of the ramble.",
+    "safe": "He found 10 ideas in it.",
     "model": "claude-opus-5-6"
    },
    {
@@ -582,6 +584,12 @@
     "who": "smith",
     "type": "planned",
     "say": "Heats up three plans: The aunt's last crossing; The refund bell; A perfectly good dentist.",
+    "safe": "He planned three different stories.",
+    "notes": [
+     "The aunt's last crossing: To hand the boat to Isa tonight and cross as a passenger.",
+     "The refund bell: To get a regular passenger across tonight when he has nothing left to pay with.",
+     "A perfectly good dentist: To reach the other side before his brother's boat leaves it."
+    ],
     "model": "claude-opus-5-6"
    },
    {
@@ -606,6 +614,7 @@
     "who": "foreman",
     "type": "kept",
     "say": "Keeps \"The refund bell\". Isa's kindness to a stranger costs her the aunt who raised her, and the refund bell makes that both surprising and fair.",
+    "safe": "The Foreman binned two of them.",
     "model": "claude-opus-5-6"
    },
    {
@@ -614,6 +623,7 @@
     "who": "smith",
     "type": "drafted",
     "say": "Finishes draft 1, 1649 words.",
+    "safe": "He finished a first draft, 1,649 words.",
     "words": 1649,
     "version": 1,
     "model": "claude-opus-5-6"
@@ -624,6 +634,9 @@
     "who": "foreman",
     "type": "guessed",
     "say": "Reads the first part only, and guesses: The Thursday man hears Pilar humming the miller's cat and knows it, because the song was his: he paid it as a fare the winter Isa was seven, and Pilar kept it so she'd have something to raise Isa with. Isa rings the refund bell and states the item lost, and Pilar gives the song back so he has a fare, or a reason, to cross. It costs Pilar the song and the tenderness that came with it, so she no longer remembers singing Isa to sleep, and Isa, who still knows all eleven verses, sings it to her.",
+    "notes": [
+     "He was 66% sure."
+    ],
     "version": 1,
     "model": "claude-opus-5-6"
    },
@@ -633,6 +646,13 @@
     "who": "foreman",
     "type": "rejected",
     "say": "The ending is earned, but I saw it coming from the bell, and the clock is wrong.",
+    "safe": "The Foreman sent it back.",
+    "notes": [
+     "Scene 2, the paragraph where Pilar hums: 'the same winter as the oranges. Before that she'd put Isa to bed by turning off the light' tells the reader the song was somebody's fare, and the refund bell follows in the next paragraph. The whole ending was guessed from there. Move the bedtime line to scene 4, or give the refund a consequence the bell doesn't already promise.",
+     "Scene 4, 'It was three minutes to two': the man arrived at ten to two, then came the talk, the wait over the butter and seven verses of humming. That leaves a few minutes at most to go through a year of Isa's tins and then Pilar's. Bring him in earlier, or have the boat held past two while she searches.",
+     "Scene 5, 'the orange on the counter, the one that was left': scene 2 left only a peeled orange, partly eaten, and an empty peel closed up to look whole. Neither can be peeled badly and run down her wrist. Put a second, unpeeled orange on the counter in scene 2, or have her take a fresh one here.",
+     "Scene 4, 'taking out one stub in every seven or so': the stubs carry an item and a date, and other people cross on Thursdays too, so nothing shows how Isa knows which are his. Add one mark to the stub, such as the second boat or a passenger's initial."
+    ],
     "version": 1,
     "model": "claude-opus-5-6"
    },
@@ -642,6 +662,7 @@
     "who": "smith",
     "type": "rewrote",
     "say": "Puts it back in the fire. Draft 2, 1787 words.",
+    "safe": "He rewrote it. Draft 2, 1,787 words.",
     "words": 1787,
     "version": 2,
     "model": "claude-opus-5-6"
@@ -652,6 +673,9 @@
     "who": "foreman",
     "type": "guessed",
     "say": "Reads the first part only, and guesses: Isa realises the miller's cat song was one of the Thursday man's old fares, so she goes out, rings the refunds bell once and names the song as the item lost. Pilar has to give it back, and it costs her the tune: she stops humming halfway and never knows it again. With the song comes who he used to sing it to, so he finally knows who he's been crossing to see, and he goes over that night (or rows) without selling it again.",
+    "notes": [
+     "He was 66% sure."
+    ],
     "version": 2,
     "model": "claude-opus-5-6"
    },
@@ -661,6 +685,13 @@
     "who": "foreman",
     "type": "passed",
     "say": "The bell was foreseeable, the name on the stub was not, and the price is shown too late.",
+    "safe": "The Foreman let it through.",
+    "notes": [
+     "Scene 4, just before Isa says her own name: nothing shows she knows what the refund will take out of Pilar, so the cost only appears in scene 5 and her choice looks free. Give her or Pilar one plain line before the claim that shows she knows Pilar will lose her.",
+     "Scene 1, 'Under-tens went free. Isa had come at seven': she paid nothing, yet she remembers only coat buttons and never wonders who brought her over. A seven-year-old would remember her father. Add one line, there or in scene 4, on what she was told or what she stopped asking.",
+     "Scene 3, 'He went and sat on the bollard under the bell': with the REFUNDS plate already explained in scene 2, this points straight at the solution. The reader guessed the bell, the single ring and that Pilar would pay for it, and missed only what she claims and who he is. Seat him somewhere else.",
+     "Scene 4, 'the name was the same as hers': it can be read as him also being called Isa, and it muddies the ISA that lands three sentences later. Say it was her surname."
+    ],
     "version": 2,
     "model": "claude-opus-5-6"
    },
@@ -670,6 +701,13 @@
     "who": "smith",
     "type": "mended",
     "say": "Mends 4 small things the Foreman pointed at.",
+    "safe": "He mended the small things.",
+    "notes": [
+     "Scene 4, just before Isa says her own name: nothing shows she knows what the refund will take out of Pilar, so the cost only appears in scene 5 and her choice looks free. Give her or Pilar one plain line before the claim that shows she knows Pilar will lose her.",
+     "Scene 1, 'Under-tens went free. Isa had come at seven': she paid nothing, yet she remembers only coat buttons and never wonders who brought her over. A seven-year-old would remember her father. Add one line, there or in scene 4, on what she was told or what she stopped asking.",
+     "Scene 3, 'He went and sat on the bollard under the bell': with the REFUNDS plate already explained in scene 2, this points straight at the solution. The reader guessed the bell, the single ring and that Pilar would pay for it, and missed only what she claims and who he is. Seat him somewhere else.",
+     "Scene 4, 'the name was the same as hers': it can be read as him also being called Isa, and it muddies the ISA that lands three sentences later. Say it was her surname."
+    ],
     "model": "claude-opus-5-6"
    },
    {
@@ -678,6 +716,7 @@
     "who": "smith",
     "type": "finished",
     "say": "Finishes \"Under-Tens Go Free\" with draft 2.",
+    "safe": "He put a cover on it.",
     "version": 2,
     "model": "claude-opus-5-6"
    },

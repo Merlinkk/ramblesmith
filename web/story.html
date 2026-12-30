@@ -16,6 +16,7 @@
     <section class="hero wait" hidden>
       <h1></h1><p class="lead"></p>
       <div class="ticket"><p><small>Order</small><b class="number"></b></p><p><small>Ready after</small><b class="due"></b></p><button type="button" data-do="copy" data-cursor="Copy your link|Only people with it can read this">Copy your link</button></div>
+      <p class="keep"><span>Lost the link? He’ll take three words: <b class="three"></b></span> <button type="button" data-do="remind" data-cursor="Remind me|Puts the link in your calendar">Remind me</button></p>
       <p class="latest" aria-live="polite"></p>
     </section>
     <section class="stage"><canvas role="img" aria-label="The smith at his forge"></canvas></section>
@@ -24,13 +25,13 @@
       <div class="cover"><img alt=""><h1></h1></div>
       <div class="sheet">
         <p class="blurb"></p><p class="meta"></p>
-        <div class="made"><button type="button" aria-pressed="false" data-do="made" >Find my ideas in it</button><span></span></div>
+        <div class="made"><button type="button" aria-pressed="false" data-do="made" >Find my ideas in it</button><button type="button" data-do="watch" data-cursor="Watch him make it|The bits that give it away are covered">Watch him make it</button><span></span></div>
         <div class="pages"></div>
         <div class="ask"><p></p></div>
       </div>
-      <section class="night"><h2>How the night went</h2><p class="took"></p><ol></ol><p class="after"></p></section>
+      <section class="night"><h2>What he did all night</h2><p class="took"></p><div class="cctv"></div><details><summary>The whole log</summary><ol></ol></details></section>
       <details class="said"><summary></summary><p></p></details>
-      <div class="end"><a class="main" href="/" data-cursor="Another one?|He sighs quietly">Ramble about something else</a><button type="button" class="quiet" data-do="copy" data-cursor="Copy the link|Only people with it can read this">Copy the link</button></div>
+      <div class="end"><a class="main" href="/" data-cursor="Another one?|He sighs quietly">Ramble about something else</a><button type="button" class="quiet" data-do="copy" data-cursor="Copy the link|Only people with it can read this">Copy the link</button><p class="keep">Three words get you back here: <b class="three"></b></p></div>
     </article>
   </main>
   <div class="trail" aria-hidden="true"></div>

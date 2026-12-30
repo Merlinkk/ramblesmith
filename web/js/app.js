@@ -1,8 +1,11 @@
 // Runs the page: the recorder, the transcript, the ticket, and what the smith and the Foreman make of it all.
+import './glide.js';
 import { headline } from './headline.js';
 import { clamp, noise, sheet } from './pixels.js';
+import { openLibrary, shelfOf } from './library.js';
 import { logo, ticket as stub } from './nav.js';
 import { BALL, CREAM, SCROLL, SCROLL_PAINT } from './props.js';
+import { ask, linkTo, mine, morningOf, remind } from './tickets.js';
 import { calm, clock, pageOf, pick, yard } from './yard.js';
 
 const $ = (selector, from = document) => from.querySelector(selector), wait = ms => new Promise(done => setTimeout(done, ms));
@@ -10,13 +13,14 @@ const PREVIEW = window.PREVIEW === true; // a preview has no server: the words a
 const hero = $('.hero'), words = $('.words'), desk = $('.desk'), faces = Object.fromEntries([...document.querySelectorAll('.face')].map(f => [f.dataset.name, f])), script = $('.script'), type = $('.type');
 
 // ---------- the scene
-let stage, unit = 3, title; const top = logo();
+let stage, unit = 3, title, own = []; const top = logo();
 const forge = yard({
-  fitted(made, size) { stage = made; unit = size; arrange(true); }, strike(t) { title?.strike(t); },
+  fitted(made, size) { stage = made; stage.own = own; unit = size; arrange(true); }, strike(t) { title?.strike(t); },
   under: y => face !== 'go' && y < pageOf(hero).y + pageOf(hero).h - 40, // the Foreman mustn't talk over the card
   clicked(thing) {
     if (thing.id === 'bin' && kept && face === 'go') { fishOut(); return true; }
-    if (thing.real || thing.id === 'fresh') { if (PREVIEW) say('smith', 'Not in the preview.', 2.6); else location.href = thing.real ? '/shelf/under-tens-go-free' : latest; return true; }
+    const go = thing.href ?? (thing.real ? '/shelf/under-tens-go-free' : thing.id === 'fresh' ? latest : null), shelf = thing.id === 'shelf' || thing.id === 'stack' || thing.id.startsWith('book-'); if (!go && !shelf) return false;
+    if (PREVIEW) say('smith', 'Not in the preview.', 2.6); else if (go) location.href = go; else openLibrary(); return true;
   },
 });
 const { place, say } = forge;
@@ -77,19 +81,20 @@ async function done() {
 }
 async function cancel() { turn++; forge.park(false); forge.hush('eye'); const s = session; session = null; stage.level = 0; show('go', $('[data-do=start]')); stage.act('leave'); if (s) { await s.mic.stop(); say('smith', 'Fine. Back to it.'); } }
 
-// ---------- the order book. Which tickets are theirs is remembered in this browser only
+// ---------- the order book
 let ticket = null;
-const morningOf = due => { const d = new Date(due), far = d - Date.now() > 24 * 3_600_000; return `${far ? `${d.toLocaleDateString('en-US', { weekday: 'short' })} ` : ''}${d.toLocaleTimeString('en-US', { hour: 'numeric', ...(d.getMinutes() && { minute: '2-digit' }) })}`; };
-const mine = { get() { try { return JSON.parse(localStorage.getItem('orders')) ?? []; } catch { return []; } }, add(o) { try { localStorage.setItem('orders', JSON.stringify([o, ...mine.get()].slice(0, 20))); } catch {} } };
-async function hire(ramble) {
-  if (PREVIEW) return { number: 14 }; let reply; try { reply = await fetch('/api/orders', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ramble, zone: Intl.DateTimeFormat().resolvedOptions().timeZone }) }); } catch { throw new Error('The door’s stuck. Try again.'); }
-  const made = await reply.json().catch(() => ({})); if (!reply.ok) throw new Error(made.error ?? 'Something broke. Try again.'); mine.add(made); return made;
+async function hire(ramble) { if (PREVIEW) return { number: 14 }; const made = await ask('/api/orders', { ramble, zone: Intl.DateTimeFormat().resolvedOptions().timeZone }); mine.add(made); count(); return made; }
+function print(o) { ticket = o; const h = new Date().getHours(); $('#sent-title').textContent = h >= 20 || h < 5 ? 'Go to bed.' : 'See you then.'; $('#order').textContent = o.number; if (o.due) $('#due').textContent = morningOf(o.due); if (o.words) $('#words').textContent = o.words; for (const el of [$('#watch'), $('[data-do=remind]')]) el.hidden = !o.id; if (o.id) $('#watch').href = `/s/${o.id}`; }
+/** The counter: how many places the next night has, and the promise in the headline kept honest when it isn't tomorrow. */
+async function count() {
+  if (PREVIEW) return; let c; try { c = await ask(`/api/counter?zone=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`); } catch { return; }
+  const day = c.due && new Date(c.due).toLocaleDateString('en-US', { weekday: 'long' }); $('#places').textContent = !c.left ? 'He’s booked solid. Come back tomorrow.' : c.tonight ? `${c.left} of ${c.room} places left tonight` : `Tonight’s full. ${c.left} of ${c.room} places left for ${day}`;
+  if (c.due && !c.tonight) $('.lead').textContent = `Tell him the story that’s stuck in your head, umms and all. ${day} morning, it’s written.`; arrange(true);
 }
-function print(o) { ticket = o; const h = new Date().getHours(); $('#sent-title').textContent = h >= 20 || h < 5 ? 'Go to bed.' : 'Come back tomorrow.'; $('#order').textContent = o.number; if (o.due) $('#due').textContent = morningOf(o.due); $('#watch').hidden = !o.id; if (o.id) $('#watch').href = `/s/${o.id}`; }
 /** A line at the top for whoever comes back: their last order, and whether it's done. */
 async function remember() {
-  const [o] = mine.get(); if (PREVIEW || !o) return; let now; try { const reply = await fetch(`/api/orders/${o.id}`); if (!reply.ok) return; now = await reply.json(); } catch { return; }
-  if (now.state === 'ready') latest = `/s/${o.id}`; const { state } = now, when = morningOf(now.due ?? o.due); stub(`Order ${o.number}`, state === 'ready' ? 'It’s ready' : state === 'stuck' ? 'He dropped it' : `After ${when}`, `/s/${o.id}`, state === 'ready' ? 'Read it|He pretends not to watch' : 'See how he’s doing|He’d rather you didn’t');
+  if (PREVIEW) return; const all = await shelfOf(), done = all.filter(o => o.state === 'ready'), [o] = all; own = done.map(b => ({ title: b.title, href: `/s/${b.id}` })); if (stage) stage.own = own; if (done[0]) latest = `/s/${done[0].id}`; if (!o) return;
+  stub(`Order ${o.number}`, o.state === 'ready' ? 'It’s ready' : o.state === 'stuck' ? 'He dropped it' : `After ${morningOf(o.due)}`, `/s/${o.id}`, o.state === 'ready' ? 'Read it|He pretends not to watch' : 'See how he’s doing|He’d rather you didn’t');
 }
 let latest = '/shelf/the-damson-pot'; // the open book on his table
 
@@ -128,13 +133,13 @@ async function binIt() {
 function fishOut() { const { title: name, again, nodes } = kept; forget(); forge.park(true); script.replaceChildren(...nodes); $('#check-title').textContent = name; $('[data-name=check] [data-do=start]').textContent = again; tally(); show('check', script); stage.act('wait'); say('smith', 'Make up your mind.', 2.4); }
 
 const actions = {
-  start, done, cancel, send, bin: binIt, type() { turn++; forget(); forge.park(true); stage.act('wait'); typing(); }, reset() { forge.park(false); show('go', $('[data-do=start]')); },
-  async copy(button) { try { await navigator.clipboard.writeText(ticket?.id ? new URL(`/s/${ticket.id}`, location.href).href : location.href.split('#')[0]); button.textContent = 'Copied'; } catch { button.textContent = 'Copy it from the address bar'; } setTimeout(() => { button.textContent = 'Copy your link'; }, 2400); },
+  start, done, cancel, send, bin: binIt, library() { if (PREVIEW) say('smith', 'Not in the preview.', 2.6); else openLibrary(); }, remind(button) { remind(ticket); button.textContent = 'Saved'; setTimeout(() => { button.textContent = 'Remind me'; }, 2400); }, type() { turn++; forget(); forge.park(true); stage.act('wait'); typing(); }, reset() { forge.park(false); show('go', $('[data-do=start]')); },
+  async copy(button) { try { await navigator.clipboard.writeText(ticket?.id ? linkTo(ticket) : location.href.split('#')[0]); button.textContent = 'Copied'; } catch { button.textContent = 'Copy it from the address bar'; } setTimeout(() => { button.textContent = 'Copy your link'; }, 2400); },
 };
 document.addEventListener('click', e => { const button = e.target.closest('[data-do]'); if (button) actions[button.dataset.do](button); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && face === 'listen') cancel(); });
 script.addEventListener('input', () => { for (const m of script.querySelectorAll('mark')) if (m.contains(getSelection().anchorNode)) m.replaceWith(...m.childNodes); tally(); });
 script.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); });
 
-if (PREVIEW) stub('Preview', 'Not the real thing'); else stub('Not sure yet?', 'Read a story', '/shelf/the-damson-pot', 'Read one|A lighthouse, a goat and a lot of jam'); remember(); forge.open(t => { if (session) listening(t); }, t => { top.draw(t); if (face === 'go') title?.draw(t); }); show('go'); headline($('h1'), calm).then(made => { title = made; title.draw(clock()); arrange(true); });
+if (PREVIEW) stub('Preview', 'Not the real thing'); else stub('Not sure yet?', 'Read a story', '/shelf/the-damson-pot', 'Read one|A lighthouse, a goat and a lot of jam'); remember(); count(); forge.open(t => { if (session) listening(t); }, t => { top.draw(t); if (face === 'go') title?.draw(t); }); show('go'); headline($('h1'), calm).then(made => { title = made; title.draw(clock()); arrange(true); });
 document.fonts.ready.then(() => arrange(true));

@@ -16,6 +16,7 @@ export function pointer(inside) {
     return inside(target, event) ?? 'you';
   }
   function show(target) {
+    const home = document.querySelector('dialog[open]') ?? document.body; if (arrow.parentNode !== home) home.append(arrow); // an open dialog covers everything outside it, the arrow included
     const text = label(target); if (text !== shown) { shown = text; const [a, b = '', c = ''] = text.split('|'); title.textContent = a; detail.textContent = b; more.textContent = c; arrow.classList.toggle('card', !!c); }
     const { offsetWidth: wide, offsetHeight: tall } = tag; arrow.style.transform = `translate(${x}px,${y}px)`; arrow.classList.toggle('left', x + wide + 20 > innerWidth); arrow.classList.toggle('up', y + tall + 20 > innerHeight);
   }

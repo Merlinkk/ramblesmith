@@ -1,5 +1,6 @@
 // The page that shows every move, each on a small stage of its own.
 import { BEAT, MOVES } from './moves.js';
+import './glide.js';
 import { logo, ticket } from './nav.js';
 import { bayer, clamp, mix, sheet, tone } from './pixels.js';
 import { anvil, BALL, bucket, loading, PAPER, SCROLL, SCROLL_PAINT, sparks, stool } from './props.js';

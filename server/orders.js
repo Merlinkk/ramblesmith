@@ -1,9 +1,10 @@
 // The order book. Each order is a folder, holding the ramble, every step of the night, and the finished story.
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomInt } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { STORIES_A_DAY } from '../forge/brain.js';
 import { openOrder } from '../forge/log.js';
+import { tidy, WORDS } from './words.js';
 
 const HOUR = 3_600_000, DAY = 24 * HOUR, SHIFT = 8 * HOUR; // he starts at eleven for a seven o'clock morning
 const partsIn = (zone, t) => Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(t).map(p => [p.type, Number(p.value)]));
@@ -19,25 +20,34 @@ export function morning(t, zone) {
 export const allowanceDay = t => { const p = partsIn('America/Los_Angeles', t); return `${p.year}-${p.month}-${p.day}`; };
 export const nextAllowance = t => { let next = t; while (allowanceDay(next) === allowanceDay(t)) next += HOUR / 4; return next; };
 
-export function orderBook(dir, { now = Date.now, room = STORIES_A_DAY, nights = 3 } = {}) {
+export function orderBook(dir, { now = Date.now, room = STORIES_A_DAY, nights = 5 } = {}) {
   const home = join(dir, 'orders'); mkdirSync(home, { recursive: true });
   const file = id => join(home, id, 'order.json'), good = id => /^[\w-]{16}$/.test(id ?? '');
   const write = order => { writeFileSync(`${file(order.id)}.part`, JSON.stringify(order, null, 2)); renameSync(`${file(order.id)}.part`, file(order.id)); return order; };
   const find = id => good(id) && existsSync(file(id)) ? JSON.parse(readFileSync(file(id), 'utf8')) : null;
   const all = () => readdirSync(home).filter(good).map(find).filter(Boolean).sort((a, b) => a.number - b.number);
 
+  const password = taken => { for (;;) { const said = Array.from({ length: 3 }, () => WORDS[randomInt(WORDS.length)]); if (new Set(said).size === 3 && !taken.has(said.join(' '))) return said.join(' '); } };
+  { const early = all(), taken = new Set(early.map(o => o.words)); for (const o of early) if (!o.words) { o.words = password(taken); taken.add(o.words); write(o); } } // orders from before tickets had words
+  /** The first night with a free place, or null when he's booked solid. */
+  function opening(zone) {
+    const t = now(), booked = {}; for (const o of all()) if (o.state !== 'stuck') { const day = allowanceDay(o.begins); booked[day] = (booked[day] ?? 0) + 1; }
+    for (let wait = 0, due = morning(t, zone); wait < nights; wait++, due = morning(due + DAY - 2 * HOUR, zone)) { const begins = Math.max(t, due - SHIFT), left = room - (booked[allowanceDay(begins)] ?? 0); if (left > 0) return { begins, due, left, room, wait }; }
+    return null;
+  }
+
   return {
-    dir, find, all, folder: id => openOrder(join(home, id), now),
+    dir, find, all, opening, folder: id => openOrder(join(home, id), now),
     update: (id, more) => write({ ...find(id), ...more }),
     /** Takes a ramble in, or returns null when he's booked solid. */
     place(ramble, zone) {
-      const t = now(), orders = all(), booked = {}; for (const o of orders) if (o.state !== 'stuck') { const day = allowanceDay(o.begins); booked[day] = (booked[day] ?? 0) + 1; }
-      for (let wait = 0, due = morning(t, zone); wait < nights; wait++, due = morning(due + DAY - 2 * HOUR, zone)) {
-        const begins = Math.max(t, due - SHIFT); if ((booked[allowanceDay(begins)] ?? 0) >= room) continue;
-        const id = randomBytes(12).toString('base64url'), order = { id, number: (orders.at(-1)?.number ?? 0) + 1, state: 'waiting', placed: t, begins, due, zone, tries: 0, ramble }; mkdirSync(join(home, id)); return write(order);
-      }
-      return null;
+      const free = opening(zone), orders = all(); if (!free) return null; const id = randomBytes(12).toString('base64url');
+      const order = { id, number: (orders.at(-1)?.number ?? 0) + 1, words: password(new Set(orders.map(o => o.words))), state: 'waiting', placed: now(), begins: free.begins, due: free.due, zone, tries: 0, ramble }; mkdirSync(join(home, id)); return write(order);
     },
+    /** The order those three words belong to. */
+    named(said) { const words = tidy(said); return (words && all().find(o => o.words === words)) || null; },
+    /** How many people he has to get through before this one. */
+    ahead: order => order.state === 'waiting' ? all().filter(o => o.number < order.number && (o.state === 'working' || (o.state === 'waiting' && o.begins <= order.begins))).length : 0,
     /** What he should be working on, oldest first. Anything still marked as being worked on was cut off by a crash. */
     waiting: every => all().filter(o => o.state === 'working' || (o.state === 'waiting' && (every || o.begins <= now()))),
   };
