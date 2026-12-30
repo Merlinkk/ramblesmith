@@ -12,7 +12,7 @@ const COVERS = [['#1f4ab8', '#4a78ea'], ['#a83c18', '#ff8a2b'], ['#86a9ff', '#e6
 const LETTERS = [['XX.', '.XX', 'XXX'], ['XXX', 'X.X', 'XXX'], ['.X.', 'XXX', '.X.'], ['X.X', 'XX.', 'X.X'], ['XX.', 'X.X', 'XX.'], ['XXX', 'X..', 'XXX'], ['X..', 'X..', 'XXX']];
 
 export function forgeStage(narrow = false) {
-  const L = narrow ? NARROW : WIDE, W = L.W, art = sheet(W, H), { data, who, put, shape, poly, box, bar, rows } = art, middle = narrow ? 90 : 240;
+  const L = narrow ? NARROW : WIDE, W = L.W, art = sheet(W, H), { data, ink, who, put, shape, poly, box, bar, rows } = art, middle = narrow ? 90 : 240;
   const edge = x => ease(clamp((W / 2 - Math.abs(x + .5 - W / 2)) / (narrow ? 26 : 130)));
   const CELL = 50, wires = [], lines = new Float32Array(W * H);
   for (let k = 0; k < 40; k++) { const y = Math.round(HORIZON + (H - HORIZON + 6) / (1 + k * .5)); if (y < H && (!wires.length || wires.at(-1) - y >= 2)) wires.push(y); }
@@ -39,8 +39,12 @@ export function forgeStage(narrow = false) {
     }
     for (let x = 0; x < W; x++) put(x, HORIZON, tone(['#000000', '#11265b', '#1c3e95', '#2a5fe2', '#5b8aff'], edge(x) * (1.05 - Math.abs(x - middle) / W), x, HORIZON));
     if (!narrow) for (let i = 0; i < 34; i++) { const x = Math.floor(noise(i) * W), y = Math.floor(noise(i, 3) * 66); if (edge(x) > .25 && !(y < 26 && Math.abs(x - middle) < 28)) put(x, y, i % 5 ? '#2a5fe2' : '#86a9ff'); }
-    still = data.slice();
+    still = data.slice(); inks = ink.slice(); // the grid lines never change colour by themselves, so their colours are kept
   }
+
+  // How near each square is to the fire, to the edge of the scene, and to his stool. None of it moves, so it's worked out once.
+  let inks = null; const edges = Float64Array.from({ length: W }, (_, x) => edge(x)), heats = new Float64Array(W * H), rings = new Float64Array(W * H), fades = new Float64Array(W * H), HEATED = ['#1c3e95', '#a83c18', '#ff8a2b', '#ffd27a'], RIPPLE = ['#2a5fe2', '#5b8aff', '#bcd0ff', '#ffffff'];
+  for (let y = HORIZON + 1; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, d = Math.hypot(x - L.stool, (y - BASE) * 2.6); heats[i] = Math.exp(-(((x - L.forge - 8) / 42) ** 2) - (((y - BASE - 1) / 13) ** 2)); rings[i] = d; fades[i] = Math.exp(-d / 150); }
 
   /** Reflections, fire on the floor, light running along the grid, and their voice rippling through it. */
   function floor(t, glow) {
@@ -48,12 +52,13 @@ export function forgeStage(narrow = false) {
       const i = (2 * BASE - y - 1) * W + x, deep = (y - BASE) / 26; if (!who[i] || bayer(x, y) > .82 * (1 - deep)) continue;
       const from = i * 4, to = (y * W + x) * 4, dim = .5 - deep * .22; for (let c = 0; c < 3; c++) data[to + c] = data[from + c] * dim + (c === 2 ? 10 : 0);
     }
-    for (let y = HORIZON + 1; y < H; y++) for (let x = 0; x < W; x++) {
-      const i = y * W + x; if (who[i] || (y < BASE - 14 && voice < .02)) continue; let l = lines[i]; const h = Math.exp(-(((x - L.forge - 8) / 42) ** 2) - (((y - BASE - 1) / 13) ** 2)) * glow * edge(x);
-      if (!l) { if (h * .8 > bayer(x, y) + .05) put(x, y, h > .8 ? '#a83c18' : '#5c1a10'); continue; }
-      if (h > .16) { put(x, y, tone(['#1c3e95', '#a83c18', '#ff8a2b', '#ffd27a'], .22 + h * .8, x, y)); continue; }
-      if (voice > .02) { const d = Math.hypot(x - L.stool, (y - BASE) * 2.6), ring = Math.max(0, Math.sin(d * .11 - t * 8)) ** 3 * voice * Math.exp(-d / 150); if (ring > .06) { put(x, y, tone(['#2a5fe2', '#5b8aff', '#bcd0ff', '#ffffff'], ring * 1.5 * edge(x), x, y)); continue; } }
-      put(x, y, tone(DEEP, l, x, y));
+    const loudly = voice > .02;
+    for (let y = voice < .02 ? Math.max(HORIZON + 1, BASE - 14) : HORIZON + 1; y < H; y++) for (let x = 0, i = y * W; x < W; x++, i++) {
+      if (who[i]) continue; const l = lines[i], h = heats[i] * glow * edges[x];
+      if (!l) { if (h * .8 > .05 && h * .8 > bayer(x, y) + .05) put(x, y, h > .8 ? '#a83c18' : '#5c1a10'); continue; }
+      if (h > .16) { put(x, y, tone(HEATED, .22 + h * .8, x, y)); continue; }
+      if (loudly) { const ring = Math.max(0, Math.sin(rings[i] * .11 - t * 8)) ** 3 * voice * fades[i]; if (ring > .06) { put(x, y, tone(RIPPLE, ring * 1.5 * edges[x], x, y)); continue; } }
+      ink[i] = inks[i];
     }
     for (let i = 0; i < 7; i++) { // quiet blue lights, always travelling
       const p = (t * (.09 + noise(i, 1) * .07) + noise(i, 2)) % 1;
@@ -103,8 +108,16 @@ export function forgeStage(narrow = false) {
 
   // Finished stories that belong to whoever is looking. Each takes a book of its own, spread over the shelf.
   const spare = books.filter(b => !b.real && b.wide >= 3), ownBook = i => spare[(i * 5 + 2) % Math.max(1, spare.length)], owned = b => { const i = api.own.findIndex((_, k) => ownBook(k) === b); return i < 0 ? null : api.own[i]; };
+  // Nothing on the shelf moves until somebody points at it, so it's drawn once and copied: one copy with the glint on the gold books, and one without.
+  const copies = new Map(); let copied = null;
   function shelf(t) {
-    if (L.shelf === null) return; const x = L.shelf, y = BASE, w = 48, h = 62, me = { id: 3 };
+    if (L.shelf === null) return; let still = true; for (const id of warmth.keys()) if (id.startsWith('book-')) { still = false; break; } if (!still) return drawShelf(t);
+    if (copied !== api.own) { copied = api.own; copies.clear(); } const glint = (t * .4) % 1 < .12, from = L.shelf - 3, to = L.shelf + 52, top = BASE - 66, kept = copies.get(glint);
+    if (kept) { for (let y = top, i = 0; y < BASE; y++, i++) { const at = y * W + from; ink.set(kept.ink[i], at); who.set(kept.who[i], at); } return; }
+    drawShelf(t); const rows = Array.from({ length: BASE - top }, (_, i) => (top + i) * W + from); copies.set(glint, { ink: rows.map(at => ink.slice(at, at + to - from)), who: rows.map(at => who.slice(at, at + to - from)) });
+  }
+  function drawShelf(t) {
+    const x = L.shelf, y = BASE, w = 48, h = 62, me = { id: 3 };
     box(x + 2, y - 3, 4, 3, wood); box(x + w - 6, y - 3, 4, 3, wood); box(x, y - h, w, h - 2, (X, Y, l, r, top) => top === 1 ? '#bcd0ff' : l === 1 ? '#7a2412' : r === 1 ? '#86a9ff' : r === 2 ? '#2a5fe2' : '#16307f', me); box(x - 2, y - h - 2, w + 4, 3, (X, Y, l, r, top) => top === 1 ? '#e6edff' : r === 1 ? '#86a9ff' : '#2f5fd0', me);
     for (let s = 0; s < 4; s++) { box(x + 3, y - h + 3 + s * 14, w - 6, 12, (X, Y, l, r, t) => t < 3 ? '#000000' : '#050b20', me); box(x + 2, y - h + 15 + s * 14, w - 4, 2, (X, Y, l, r, t) => t === 1 ? '#4a78ea' : '#0e1f52', me); }
     const active = books.find(b => (warmth.get(b.id) ?? 0) > .4);

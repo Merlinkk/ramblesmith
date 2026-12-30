@@ -2,13 +2,15 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { extname, join, normalize, sep } from 'node:path';
+import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { brotliCompressSync, constants } from 'node:zlib';
 import { words } from '../forge/checks.js';
 import { goodZone } from './orders.js';
 import { reading } from './reading.js';
 
-const WEB = fileURLToPath(new URL('../web/', import.meta.url)), KINDS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const WEB = process.env.WEB_DIR ? resolve(process.env.WEB_DIR) : fileURLToPath(new URL('../web/', import.meta.url)), // the live site sets WEB_DIR to dist, which npm run build makes
+  KINDS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const SOUND = 24 * 1024 * 1024; // ten minutes of talking, with room to spare
 const EACH = 12, EVERYONE = 60; // recordings an hour for one visitor, and a day for all of them. Sixty of the longest would cost under $5
 const GUESSES = 20, GUESSED = 1000; // tries at a ticket's three words: an hour for one visitor, and a day for all of them. There are over 15 million to guess from
@@ -16,7 +18,8 @@ const ORDERS = 3, LONG = 20_000; // orders a day for one visitor, and letters in
 
 export function shop({ hear, orders, shelf, log = console, now = Date.now }) {
   const heard = new Map(), placed = new Map(), guesses = new Map(); let day = '', today = 0, tried = 0;
-  const say = (res, status, body) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }); res.end(JSON.stringify(body)); };
+  const takes = req => /\bbr\b/.test(req.headers['accept-encoding'] ?? '');
+  const say = (res, status, body) => { let text = JSON.stringify(body); const small = text.length > 2000 && takes(res.req); if (small) text = brotliCompressSync(text, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }); res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', vary: 'accept-encoding', ...(small && { 'content-encoding': 'br' }) }); res.end(text); };
   const visitor = req => req.headers['fly-client-ip'] ?? req.socket.remoteAddress, ours = req => !req.headers.origin || URL.parse(req.headers.origin)?.host === req.headers.host;
   const newDay = () => { const date = new Date(now()).toISOString().slice(0, 10); if (date !== day) { day = date; today = tried = 0; heard.clear(); placed.clear(); guesses.clear(); } };
   /** True, and counted, unless they've done this too often in the last hour. */
@@ -55,7 +58,8 @@ export function shop({ hear, orders, shelf, log = console, now = Date.now }) {
 
   async function page(req, res, path) {
     const file = /^\/(s|shelf)\/[\w-]+$/.test(path) ? join(WEB, 'story.html') : normalize(join(WEB, path.endsWith('/') ? `${path}index.html` : path)), kind = KINDS[extname(file)]; if (!file.startsWith(WEB.endsWith(sep) ? WEB : WEB + sep) || !kind) return say(res, 404, { error: 'Nothing here.' });
-    try { const found = await readFile(file); res.writeHead(200, { 'content-type': kind, 'cache-control': extname(file) === '.woff2' ? 'max-age=31536000' : 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...(path.startsWith('/s/') && { 'x-robots-tag': 'noindex' }) }); res.end(req.method === 'HEAD' ? undefined : found); } catch { say(res, 404, { error: 'Nothing here.' }); }
+    const small = takes(req) && existsSync(`${file}.br`), named = extname(file) === '.woff2' || /-[\w-]{8}\.(js|css)$/.test(file); // files named after their contents never change, so they can be kept
+    try { const found = await readFile(small ? `${file}.br` : file); res.writeHead(200, { 'content-type': kind, vary: 'accept-encoding', ...(small && { 'content-encoding': 'br' }), 'cache-control': named ? 'public, max-age=31536000, immutable' : 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...(path.startsWith('/s/') && { 'x-robots-tag': 'noindex' }) }); res.end(req.method === 'HEAD' ? undefined : found); } catch { say(res, 404, { error: 'Nothing here.' }); }
   }
 
   async function answer(req, res) {

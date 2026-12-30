@@ -6,9 +6,10 @@ const clock = () => performance.now() / 1000;
 /** Puts his face in the page's .brand link. He blinks, keeps an eye on the cursor, and gives you a look when you point at him. */
 export function logo() {
   const link = document.querySelector('.brand'), canvas = Object.assign(document.createElement('canvas'), { width: SIDE, height: SIDE }), g = canvas.getContext('2d'); canvas.setAttribute('aria-hidden', 'true'); link.prepend(canvas);
-  let over = false, at = null, next = 0; link.addEventListener('pointerenter', () => { over = true; next = 0; }); link.addEventListener('pointerleave', () => { over = false; next = 0; }); addEventListener('pointermove', e => { if (e.pointerType !== 'touch') at = e.clientX; }, { passive: true });
+  let over = false, at = null, next = 0, shown = '', again = 0, right = null; link.addEventListener('pointerenter', () => { over = true; next = 0; }); link.addEventListener('pointerleave', () => { over = false; next = 0; }); addEventListener('pointermove', e => { if (e.pointerType !== 'touch') { at = e.clientX; right ??= canvas.getBoundingClientRect().right; } }, { passive: true }); addEventListener('resize', () => { right = null; });
   return { draw(t = clock()) {
-    if (t < next) return; next = t + .09; const down = Math.min(1, scrollY / 50), blink = t % 4.7 < .16, far = at === null ? 0 : at - canvas.getBoundingClientRect().right; g.putImageData(new ImageData(face({ nod: down * 1.7, eye: blink ? 'shut' : over || down > .7 ? 'half' : 'open', gaze: over ? 1 : far < 60 ? 0 : -1, ear: over ? 1.2 : 0 }), SIDE, SIDE), 0, 0);
+    if (t < next) return; next = t + .09; const down = Math.min(1, scrollY / 50), blink = t % 4.7 < .16, far = at === null || right === null ? 0 : at - right, look = { nod: Math.round(down * 17) / 10, eye: blink ? 'shut' : over || down > .7 ? 'half' : 'open', gaze: over ? 1 : far < 60 ? 0 : -1, ear: over ? 1.2 : 0 }, now = JSON.stringify(look);
+    if (now === shown && t < again) return; shown = now; again = t + 2; g.putImageData(new ImageData(face(look), SIDE, SIDE), 0, 0); // only when his expression changes, and now and then in case the browser dropped it
   } };
 }
 

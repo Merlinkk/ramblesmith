@@ -58,7 +58,7 @@ function remarks(what, shot, book) {
   if (!line || (what === 'shot' ? false : now - quiet < 1200)) return; quiet = now; setTimeout(() => say('eye', line, 2.6), what === 'play' ? 900 : 150);
 }
 function visit() {
-  const at = () => { const r = $('.screen').getBoundingClientRect(), beside = innerWidth - r.right > 120; return beside ? { x: r.right + 64, y: r.top + scrollY + 84 } : { x: r.right - 46, y: r.top + scrollY - 13 }; }; // beside the screen, or peeking over the top of it on a phone
+  let kept = null, till = 0; const at = () => { const now = performance.now(); if (kept && now < till) return kept; till = now + 250; const r = $('.screen').getBoundingClientRect(), beside = innerWidth - r.right > 120; return kept = beside ? { x: r.right + 64, y: r.top + scrollY + 84 } : { x: r.right - 46, y: r.top + scrollY - 13 }; }; // beside the screen, or peeking over the top of it on a phone
   forge.visit(at, mouse => { const r = $('.cctv').getBoundingClientRect(), s = $('.screen').getBoundingClientRect(); return mouse && mouse.cy > r.top && mouse.cy < r.bottom && mouse.cx > r.left && mouse.cx < r.right ? mouse : { x: s.left + s.width / 2, y: s.top + scrollY + s.height / 2 }; });
 }
 function company() { const tv = $('.cctv'); tv.addEventListener('pointerenter', visit); new IntersectionObserver(list => { if (!list.at(-1).isIntersecting) forge.visit(null); }).observe(tv); }

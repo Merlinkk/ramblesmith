@@ -13,8 +13,10 @@ export const pageOf = el => { const r = el.getBoundingClientRect(); return { x: 
  * clicked(thing) may take a click on something in the scene by returning true. under(y) says whether a bubble whose top is at y should go below the Foreman instead.
  */
 export function yard({ fitted = () => {}, strike = () => {}, clicked = () => false, under = () => false }) {
-  const box = $('.stage'), canvas = $('.stage canvas'), bubbles = { smith: { el: $('.say.smith'), off: 0 }, eye: { el: $('.say.eye'), off: 0 } }; let stage, g, unit = 3, mouse = null, slept = false, checked = 0, last = 0, visiting = false;
-  const place = ([x, y]) => { const r = canvas.getBoundingClientRect(); return { x: r.left + scrollX + x * unit, y: r.top + scrollY + y * unit }; }, inScene = (x, y) => { const r = canvas.getBoundingClientRect(); return [(x - r.left) / unit, (y - r.top) / unit]; };
+  const box = $('.stage'), canvas = $('.stage canvas'), bubbles = { smith: { el: $('.say.smith'), off: 0 }, eye: { el: $('.say.eye'), off: 0 } }; let stage, g, unit = 3, mouse = null, slept = false, checked = 0, last = 0, flown = 0, visiting = false, picture = null, area = null, inside = { at: 0, till: 0, yes: false };
+  // Asking the browser where the scene is makes it stop and work out the layout, so it's asked once a picture.
+  const where = () => area ??= canvas.getBoundingClientRect(); addEventListener('scroll', () => { area = null; }, { passive: true });
+  const place = ([x, y]) => { const r = where(); return { x: r.left + scrollX + x * unit, y: r.top + scrollY + y * unit }; }, inScene = (x, y) => { const r = where(); return [(x - r.left) / unit, (y - r.top) / unit]; };
   function say(who, text, seconds = 2.8) { const b = bubbles[who]; b.el.textContent = text; b.off = clock() + seconds; b.el.classList.add('on'); }
   let told = ''; const another = list => (told = pick(list.filter(l => l !== told))); // never the same answer twice running
   function hush(who) { bubbles[who].off = 0; }
@@ -25,8 +27,8 @@ export function yard({ fitted = () => {}, strike = () => {}, clicked = () => fal
   }
   function fit() {
     const narrow = innerWidth <= 760, fresh = stage?.narrow !== narrow; unit = narrow ? 2 : 3;
-    if (fresh) { stage = forgeStage(narrow); stage.narrow = narrow; canvas.width = stage.W; canvas.height = stage.H; g = canvas.getContext('2d'); stage.events.hit = () => strike(clock()); stage.events.move = moved; }
-    canvas.style.width = `${stage.W * unit}px`; canvas.style.height = `${stage.H * unit}px`; fitted(stage, unit, fresh);
+    if (fresh) { stage = forgeStage(narrow); stage.narrow = narrow; canvas.width = stage.W; canvas.height = stage.H; g = canvas.getContext('2d'); picture = null; stage.events.hit = () => strike(clock()); stage.events.move = moved; }
+    canvas.style.width = `${stage.W * unit}px`; canvas.style.height = `${stage.H * unit}px`; area = null; fitted(stage, unit, fresh); area = null;
   }
   function moveBubbles(t) {
     const crown = place(stage.crown), eye = eyes.place;
@@ -43,11 +45,11 @@ export function yard({ fitted = () => {}, strike = () => {}, clicked = () => fal
   const corner = () => { const s = pageOf(box), wide = innerWidth > 760; return { x: innerWidth - (wide ? 78 : 40), y: Math.min(s.y + s.h - (wide ? 96 : 34), scrollY + innerHeight - (wide ? 74 : 40)) }; };
   const tip = pointer((target, e) => target === canvas && e ? stage.hit(...inScene(e.clientX, e.clientY))?.label : undefined);
 
-  function draw(t, away) {
-    if (away) { eyes.frame(t, mouse, calm.matches); moveBubbles(t); return; } // the scene has scrolled off, but he's visiting something further down
-    const over = mouse && document.elementFromPoint(mouse.cx, mouse.cy) === canvas ? inScene(mouse.cx, mouse.cy) : null; stage.hover = over ? stage.hit(...over) : null; g.putImageData(new ImageData(stage.frame(t, over), stage.W, stage.H), 0, 0);
+  function draw(t) {
+    if (mouse && (mouse.at !== inside.at || t > inside.till)) inside = { at: mouse.at, till: t + .15, yes: document.elementFromPoint(mouse.cx, mouse.cy) === canvas }; const over = mouse && inside.yes ? inScene(mouse.cx, mouse.cy) : null; stage.hover = over ? stage.hit(...over) : null;
+    const drawn = stage.frame(t, over); if (picture?.data !== drawn) picture = new ImageData(drawn, stage.W, stage.H); g.putImageData(picture, 0, 0);
     if (stage.asleep && !slept) { slept = true; eyes.alert(6); setTimeout(() => stage.asleep && say('eye', 'Asleep. Noted.', 2.4), 1500); } if (!stage.asleep) slept = false;
-    eyes.frame(t, mouse, calm.matches); moveBubbles(t); if (t > checked) { checked = t + .12; tip.refresh(); }
+    if (t > checked) { checked = t + .12; tip.refresh(); }
   }
   addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const t = clock(), x = e.clientX + scrollX, y = e.clientY + scrollY, dt = Math.max(.004, t - (mouse?.at ?? 0)); mouse = { x, y, cx: e.clientX, cy: e.clientY, at: t, speed: mouse ? Math.hypot(x - mouse.x, y - mouse.y) / dt * .3 + mouse.speed * .7 : 0 }; }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { mouse = null; });
@@ -68,7 +70,9 @@ export function yard({ fitted = () => {}, strike = () => {}, clicked = () => fal
     /** Sizes the scene and keeps it moving. before and after run around every picture. */
     open(before = () => {}, after = () => {}) {
       fit(); addEventListener('resize', fit);
-      (function loop(now) { requestAnimationFrame(loop); const away = canvas.getBoundingClientRect().bottom < -60; if (document.hidden || now - last < (calm.matches ? 480 : 31) || (away && !visiting)) return; last = now; const t = clock(); if (away) return draw(t, true); before(t); draw(t); after(t); })(0);
+      (function loop(now) { requestAnimationFrame(loop); if (document.hidden || now - flown < (calm.matches ? 480 : 12)) return; area = null; const away = where().bottom < -60; if (away && !visiting) return;
+        // The scene is drawn thirty times a second, which suits it. The Foreman flies at the screen's own speed, or he'd look jerky beside a smooth scroll.
+        const t = clock(); flown = now; if (!away && now - last >= 31) { last = now; before(t); draw(t); after(t); } eyes.frame(t, mouse, calm.matches); moveBubbles(t); })(0);
     },
   };
 }

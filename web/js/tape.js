@@ -35,7 +35,10 @@ export function tape(host, { book, due, told = () => {} }) {
   Object.assign(slide, { type: 'range', min: 0, max: Math.round(long * 100), value: 0, step: 1 }); slide.setAttribute('aria-label', 'Where in the night'); track.append(slide); about.setAttribute('aria-live', 'polite');
   for (const s of shots) { const tick = make('button', `tick ${s.event ? `by-${s.event.who}` : 'later'}`); tick.type = 'button'; tick.style.left = `${s.at / long * 100}%`; const what = s.event ? called(s.event) : s.extra; tick.setAttribute('aria-label', what); tick.dataset.cursor = what; tick.addEventListener('click', () => { seek(s.at + .01); }); track.append(tick); }
   bar.append(play, track); host.replaceChildren(screen, bar, about);
-  const g = canvas.getContext('2d'), out = new ImageData(W, H); let time = 0, playing = false, last = 0, drawn = -1, shown = null, started = false;
+  const g = canvas.getContext('2d'), out = new ImageData(W, H), paper = new Uint32Array(out.data.buffer), inks = GREYS.map(([r, g, b]) => (255 << 24 | b << 16 | g << 8 | r) >>> 0), ticks = [...track.querySelectorAll('.tick')];
+  // The dark corners and the grain are worked out once. The grain is one big sheet of specks, laid down somewhere new for every picture.
+  const corners = Float32Array.from({ length: W * H }, (_, i) => 1.14 - Math.hypot((i % W - W / 2) / W, (Math.floor(i / W) - H / 2) / H) * .7), SPECKS = 1 << 16, specks = Float32Array.from({ length: SPECKS }, (_, i) => (noise(i, 3) - .5) * .09);
+  const hours = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }), days = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); let time = 0, playing = false, last = 0, drawn = -1, shown = null, started = false, marked = null;
 
   const shotAt = t => shots.findLast(s => t >= s.at) ?? shots[0];
   function tell(s) { // what is happening, in words, under the screen
@@ -47,14 +50,19 @@ export function tape(host, { book, due, told = () => {} }) {
     const s = shotAt(time), k = clamp((time - s.at) / s.secs), into = time - s.at, local = s.from + into, throwing = s.move === 'throw' && into > 1.7, move = throwing ? 'hammer' : s.move, at = throwing ? into - 1.7 : s.move === 'sleep' ? 2.7 + into % 4.8 : local;
     const beat = ((at - .68 * BEAT) % BEAT + BEAT) % BEAT, struck = move === 'hammer' && at > .68 * BEAT ? beat : 99, flare = s.move === 'throw' && into > 1.35 ? into - 1.35 : 99, data = stage.frame(1000 + time, null, { move, s: at, hit: struck, flare });
     const tick = Math.floor(time * 12), jump = into < .16 && time > .1 ? 1 : 0, fade = calm.matches ? 0 : 1; // twelve pictures a second, like a cheap camera
-    for (let y = 0; y < H; y++) { const torn = jump ? Math.round((noise(y >> 3, tick) - .5) * 22) : fade && noise(tick, y >> 2) > .994 ? 3 : 0, dark = y % 3 === 2 ? .86 : 1, roll = fade * .07 * Math.exp(-(((y - (time * 34) % (H + 60) + 30) / 12) ** 2)); for (let x = 0; x < W; x++) {
-      const from = (y * stage.W + clamp(x + left + torn, 0, stage.W - 1)) * 4, light = (data[from] * .34 + data[from + 1] * .46 + data[from + 2] * .3) / 255, away = Math.hypot((x - W / 2) / W, (y - H / 2) / H), v = clamp((light ** .82 * 1.42 + .05 + roll + (noise(x + tick * 7.3, y) - .5) * .09 * fade) * dark * (1.14 - away * .7)) * (GREYS.length - 1.001), i = Math.floor(v), c = GREYS[Math.min(GREYS.length - 1, i + (v - i > bayer(x, y) ? 1 : 0))], to = (y * W + x) * 4; out.data[to] = c[0]; out.data[to + 1] = c[1]; out.data[to + 2] = c[2]; out.data[to + 3] = 255;
-    } }
-    g.putImageData(out, 0, 0); const real = new Date(mix(s.clock[0], s.clock[1], ease(k))); clock.textContent = real.toLocaleTimeString('en-GB'); day.textContent = real.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase(); status.textContent = `SUBJECT: ${s.status}`;
+    let speck = Math.floor(noise(tick, 11) * SPECKS); const steps = GREYS.length - 1.001;
+    for (let y = 0; y < H; y++) {
+      const torn = jump ? Math.round((noise(y >> 3, tick) - .5) * 22) : fade && noise(tick, y >> 2) > .994 ? 3 : 0, dark = y % 3 === 2 ? .86 : 1, roll = fade * .07 * Math.exp(-(((y - (time * 34) % (H + 60) + 30) / 12) ** 2)), row = y * stage.W + left + torn, first = y * stage.W, end = first + stage.W - 1;
+      for (let x = 0, to = y * W; x < W; x++, to++) {
+        const at = row + x, from = (at < first ? first : at > end ? end : at) * 4, light = (data[from] * .34 + data[from + 1] * .46 + data[from + 2] * .3) / 255; speck = (speck + 1) & (SPECKS - 1);
+        const v = clamp((light ** .82 * 1.42 + .05 + roll + specks[speck] * fade) * dark * corners[to]) * steps, i = Math.floor(v); paper[to] = inks[v - i > bayer(x, y) ? i + 1 : i];
+      }
+    }
+    g.putImageData(out, 0, 0); const real = new Date(mix(s.clock[0], s.clock[1], ease(k))); clock.textContent = hours.format(real); const date = days.format(real).toUpperCase(), what = `SUBJECT: ${s.status}`; if (day.textContent !== date) day.textContent = date; if (status.textContent !== what) status.textContent = what;
     // His bubble is made exactly as wide as its longest line.
     const each = s.secs / Math.max(1, s.lines.length), line = started ? s.lines[Math.floor(into / each)] : null; for (const [el, who] of [[bubble, 'smith'], [eye, 'foreman']]) { const on = line?.who === who; el.classList.toggle('on', on); if (on && el.dataset.line !== line.line) { el.dataset.line = line.line; const words = make('span', '', line.line); if (line.spoils) words.dataset.spoils = ''; el.style.width = ''; el.replaceChildren(words); if (who === 'smith') { const range = document.createRange(); range.selectNodeContents(words); const lines = [...range.getClientRects()], pad = el.offsetWidth - words.parentElement.clientWidth + parseFloat(getComputedStyle(el).paddingLeft) * 2; if (lines.length) el.style.width = `${Math.ceil(Math.max(...lines.map(r => r.right)) - Math.min(...lines.map(r => r.left)) + pad) + 1}px`; } } }
-    const size = canvas.clientWidth / W, wide = bubble.offsetWidth; bubble.style.transform = `translate(${Math.round(clamp((stage.crown[0] - left) * size - wide / 2, 6, canvas.clientWidth - wide - 6))}px,${Math.round(Math.max(38, stage.crown[1] * size - 12 - bubble.offsetHeight))}px)`;
-    slide.value = Math.round(time * 100); track.style.setProperty('--done', `${time / long * 100}%`); track.querySelectorAll('.tick').forEach((el, i) => el.classList.toggle('now', shots[i] === s)); tell(s);
+    if (bubble.classList.contains('on')) { const size = canvas.clientWidth / W, wide = bubble.offsetWidth; bubble.style.transform = `translate(${Math.round(clamp((stage.crown[0] - left) * size - wide / 2, 6, canvas.clientWidth - wide - 6))}px,${Math.round(Math.max(38, stage.crown[1] * size - 12 - bubble.offsetHeight))}px)`; }
+    slide.value = Math.round(time * 100); track.style.setProperty('--done', `${time / long * 100}%`); if (marked !== s) { marked = s; ticks.forEach((el, i) => el.classList.toggle('now', shots[i] === s)); } tell(s);
   }
   function set(on) { playing = on; if (on) { started = true; if (time >= long - .05) time = 0; if (!host.classList.contains('started')) { screen.classList.add('waking'); setTimeout(() => screen.classList.remove('waking'), 800); } } host.classList.toggle('playing', on); host.classList.toggle('started', started); play.setAttribute('aria-label', on ? 'Pause' : 'Play'); play.dataset.cursor = on ? 'Pause' : 'Play'; last = performance.now(); }
   let nudged = 0;

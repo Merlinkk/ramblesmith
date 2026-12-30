@@ -9,8 +9,12 @@
   },
   "scripts": {
     "start": "node server/server.js",
+    "build": "node build.js",
     "night": "node server/shift.js",
     "forge": "node forge/cli.js",
     "test": "node --test"
+  },
+  "devDependencies": {
+    "rolldown": "^1.5.1"
   }
 }

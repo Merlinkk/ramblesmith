@@ -7,7 +7,7 @@ const N = 46, pick = list => list[Math.floor(Math.random() * list.length)], betw
 export function foreman({ ball, trail, unit, places, watch }) {
   const art = sheet(N, N), { data, who, put, oval, shape } = art; ball.width = ball.height = N; const context = ball.getContext('2d');
   const sparks = Array.from({ length: 12 }, () => trail.appendChild(document.createElement('i'))), past = [];
-  let x = 0, y = 0, vx = 0, vy = 0, goal = null, route = [], plan = 'hover', until = 0, jerk = { x: 0, y: 0, at: 0 }, spin = 0, doubt = 0, stern = 0, gaze = { x: 1, y: .4, at: 0 }, corner = null, sight = null, last = 0, count = 0, blink = 3;
+  let x = 0, y = 0, vx = 0, vy = 0, goal = null, route = [], plan = 'hover', until = 0, jerk = { x: 0, y: 0, at: 0 }, spin = 0, doubt = 0, stern = 0, gaze = { x: 1, y: .4, at: 0 }, corner = null, sight = null, last = 0, puff = 0, blink = 3, picture = null;
 
   function decide(t, mouse) {
     const spots = places(), roll = Math.random(), far = spots.filter(p => Math.hypot(p.x - x, p.y - y) > 160), next = pick(far.length ? far : spots);
@@ -40,15 +40,15 @@ export function foreman({ ball, trail, unit, places, watch }) {
     oval(c, c, rx, ry, (X, Y) => tone(['#1c3e95', '#4a78ea', '#86a9ff', '#bcd0ff', '#ffffff'], .72 + ((X - c) * .6 - (Y - c)) / 26, X, Y, .35)); shape((X, Y) => Math.abs(Y - c - 6.5) < .6 && Math.hypot(X - c, Y - c) < 9, [c - 9, c + 5, c + 9, c + 8], () => '#86a9ff');
     if (t > blink + .13) blink = t + between(1.8, 5); const closed = t > blink ? .12 : 1;
     oval(ex, ey, 5.7, 5.7, () => '#05070f'); oval(ex, ey, 2.9 + doubt * .5, Math.max(.5, mix(2.9, 1.2, doubt) * closed), () => doubt > .5 ? '#ff5a5a' : '#ff2b3a'); if (closed === 1) put(ex - 1, ey - 1 + doubt, '#ffe0d8');
-    context.putImageData(new ImageData(data, N, N), 0, 0);
+    picture ??= new ImageData(data, N, N); context.putImageData(picture, 0, 0);
     const u = unit(), at = n => Math.round(n / u) * u; ball.style.width = ball.style.height = `${N * u}px`; ball.style.transform = `translate(${at(x - N * u / 2)}px,${at(y - N * u / 2)}px)`;
-    if (++count % 2 === 0) { past.unshift([at(x), at(y), v > 300]); past.length = Math.min(past.length, 12); } // red squares left behind when he moves fast
+    if (t > puff) { puff = t + .06; past.unshift([at(x), at(y), v > 300]); past.length = Math.min(past.length, 12); } // red squares left behind when he moves fast
     sparks.forEach((s, i) => { const p = past[i]; s.style.opacity = p?.[2] ? .55 * (1 - i / 12) : 0; if (p) { s.style.transform = `translate(${p[0]}px,${p[1]}px)`; s.style.width = s.style.height = `${u * (i < 4 ? 3 : i < 8 ? 2 : 1)}px`; } });
   }
 
   return {
     /** mouse: { x, y, speed } on the page, or null. */
-    frame(t, mouse, calm) { const dt = Math.min(.05, last ? t - last : .016); last = t; doubt += ((stern > t && !corner ? 1 : 0) - doubt) * .1; step(t, dt, mouse, calm); draw(t, mouse); },
+    frame(t, mouse, calm) { const dt = Math.min(.05, last ? t - last : .016); last = t; doubt += ((stern > t && !corner ? 1 : 0) - doubt) * (1 - .9 ** (dt / .033)); step(t, dt, mouse, calm); draw(t, mouse); },
     /** Come and glare at the smith for a while. */
     alert(seconds) { stern = last + seconds; route = []; },
     /** Wait somewhere. `spot` gives the place, or null lets him go. `look` gives what to stare at there, instead of the smith. */
