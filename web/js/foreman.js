@@ -7,7 +7,7 @@ const N = 46, pick = list => list[Math.floor(Math.random() * list.length)], betw
 export function foreman({ ball, trail, unit, places, watch }) {
   const art = sheet(N, N), { data, who, put, oval, shape } = art; ball.width = ball.height = N; const context = ball.getContext('2d');
   const sparks = Array.from({ length: 12 }, () => trail.appendChild(document.createElement('i'))), past = [];
-  let x = 0, y = 0, vx = 0, vy = 0, goal = null, route = [], plan = 'hover', until = 0, jerk = { x: 0, y: 0, at: 0 }, spin = 0, doubt = 0, stern = 0, gaze = { x: 1, y: .4, at: 0 }, corner = null, last = 0, count = 0, blink = 3;
+  let x = 0, y = 0, vx = 0, vy = 0, goal = null, route = [], plan = 'hover', until = 0, jerk = { x: 0, y: 0, at: 0 }, spin = 0, doubt = 0, stern = 0, gaze = { x: 1, y: .4, at: 0 }, corner = null, sight = null, last = 0, count = 0, blink = 3;
 
   function decide(t, mouse) {
     const spots = places(), roll = Math.random(), far = spots.filter(p => Math.hypot(p.x - x, p.y - y) > 160), next = pick(far.length ? far : spots);
@@ -34,7 +34,7 @@ export function foreman({ ball, trail, unit, places, watch }) {
 
   function draw(t, mouse) {
     data.fill(0); who.fill(0); const c = N / 2, v = Math.hypot(vx, vy), stretch = clamp(v / 700), rx = 11 * (1 + stretch * (Math.abs(vx) > Math.abs(vy) ? .24 : -.16)), ry = 11 * (1 + stretch * (Math.abs(vx) > Math.abs(vy) ? -.16 : .24));
-    let lx, ly; if (stern > t || corner) { const w = watch(); lx = w.eye.x - x; ly = w.eye.y - y; } else if (mouse && Math.hypot(mouse.x - x, mouse.y - y) < 620) { lx = mouse.x - x; ly = mouse.y - y; } else { if (t > gaze.at) gaze = { x: between(-1, 1), y: between(-.5, 1), at: t + between(.25, 1.3) }; lx = gaze.x; ly = gaze.y; }
+    let lx, ly; if (stern > t || corner) { const w = corner && sight ? { eye: sight() } : watch(); lx = w.eye.x - x; ly = w.eye.y - y; } else if (mouse && Math.hypot(mouse.x - x, mouse.y - y) < 620) { lx = mouse.x - x; ly = mouse.y - y; } else { if (t > gaze.at) gaze = { x: between(-1, 1), y: between(-.5, 1), at: t + between(.25, 1.3) }; lx = gaze.x; ly = gaze.y; }
     const far = Math.hypot(lx, ly) || 1, ex = c + lx / far * 4.2, ey = c + ly / far * 3.6, halo = .3 + doubt * .35 + .05 * Math.sin(t * 3);
     for (let b = -22; b <= 22; b++) for (let a = -22; a <= 22; a++) { const d = Math.hypot(a, b); if (d > 11 && d < 22 && bayer(a + 32, b + 32) < halo * (1 - (d - 11) / 11)) put(c + a, c + b, doubt > .5 ? '#7a1430' : '#4a1024'); }
     oval(c, c, rx, ry, (X, Y) => tone(['#1c3e95', '#4a78ea', '#86a9ff', '#bcd0ff', '#ffffff'], .72 + ((X - c) * .6 - (Y - c)) / 26, X, Y, .35)); shape((X, Y) => Math.abs(Y - c - 6.5) < .6 && Math.hypot(X - c, Y - c) < 9, [c - 9, c + 5, c + 9, c + 8], () => '#86a9ff');
@@ -51,8 +51,10 @@ export function foreman({ ball, trail, unit, places, watch }) {
     frame(t, mouse, calm) { const dt = Math.min(.05, last ? t - last : .016); last = t; doubt += ((stern > t && !corner ? 1 : 0) - doubt) * .1; step(t, dt, mouse, calm); draw(t, mouse); },
     /** Come and glare at the smith for a while. */
     alert(seconds) { stern = last + seconds; route = []; },
-    /** Wait somewhere out of the way. `spot` gives the place, or null lets him go. */
-    park(spot) { corner = spot; },
+    /** Wait somewhere. `spot` gives the place, or null lets him go. `look` gives what to stare at there, instead of the smith. */
+    park(spot, look = null) { corner = spot; sight = look; },
+    /** Be somewhere else at once, for when it's too far to fly. */
+    jump(to) { ({ x, y } = to); vx = vy = 0; goal = { x, y }; route = []; plan = 'hover'; past.length = 0; until = last + 1; },
     get place() { return { x, y }; },
   };
 }

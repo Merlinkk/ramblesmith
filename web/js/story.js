@@ -5,7 +5,8 @@ import { openLibrary, shelfOf } from './library.js';
 import { logo, ticket as stub } from './nav.js';
 import { tape } from './tape.js';
 import { morningOf as ready, remind } from './tickets.js';
-import { yard } from './yard.js';
+import { clamp } from './pixels.js';
+import { calm, yard } from './yard.js';
 
 const $ = (selector, from = document) => from.querySelector(selector), make = (tag, text = '', name) => Object.assign(document.createElement(tag), { textContent: text, ...(name && { className: name }) });
 const [, shelf, name] = location.pathname.match(/^\/(s|shelf)\/([\w-]+)$/)?.map((v, i) => i === 1 ? v === 'shelf' : v) ?? [];
@@ -49,11 +50,33 @@ function waiting(o) {
 }
 
 // ---------- reading
-/** Whether they've read it. Until most of the story has been on screen, anything that gives it away stays covered. */
-let finished = false;
+/** The Foreman comes to watch his own recording with them, and has opinions. */
+let quiet = 0, plays = 0;
+function remarks(what, shot, book) {
+  visit(); const now = performance.now(), minutes = Math.max(1, Math.round((book.night.at(-1).at - book.night[0].at) / 60_000));
+  const line = { play: plays++ ? 'Continue.' : 'This is my best work.', pause: 'Why did you stop.', back: 'Yes. Watch that part again.', skip: 'Do not skip.', end: 'I have copies.' }[what] ?? { 'NOT WORKING': 'Here it comes.', 'FAKING IT': 'That is not sweat.', LYING: `It was ${minutes} minute${minutes > 1 ? 's' : ''}.` }[shot?.status];
+  if (!line || (what === 'shot' ? false : now - quiet < 1200)) return; quiet = now; setTimeout(() => say('eye', line, 2.6), what === 'play' ? 900 : 150);
+}
+function visit() {
+  const at = () => { const r = $('.screen').getBoundingClientRect(), beside = innerWidth - r.right > 120; return beside ? { x: r.right + 64, y: r.top + scrollY + 84 } : { x: r.right - 46, y: r.top + scrollY - 13 }; }; // beside the screen, or peeking over the top of it on a phone
+  forge.visit(at, mouse => { const r = $('.cctv').getBoundingClientRect(), s = $('.screen').getBoundingClientRect(); return mouse && mouse.cy > r.top && mouse.cy < r.bottom && mouse.cx > r.left && mouse.cx < r.right ? mouse : { x: s.left + s.width / 2, y: s.top + scrollY + s.height / 2 }; });
+}
+function company() { const tv = $('.cctv'); tv.addEventListener('pointerenter', visit); new IntersectionObserver(list => { if (!list.at(-1).isIntersecting) forge.visit(null); }).observe(tv); }
+/** A bookmark down the side of the page. It only moves when they do. */
+function ribbon() { const sheet = $('.sheet'), mark = $('.ribbon'), move = () => { mark.style.height = `${Math.round(clamp(innerHeight * .56 - sheet.getBoundingClientRect().top, 0, sheet.offsetHeight - 70))}px`; }; addEventListener('scroll', move, { passive: true }); addEventListener('resize', move); move(); }
+/** The cover comes down on the page with a small thud, and a puff of pixels. */
+async function land() {
+  if (calm.matches) return; const book = $('.cover'); await book.animate([{ transform: 'translateY(-52px) rotate(-2.5deg)', opacity: 0 }, { opacity: 1, offset: .35 }, { transform: 'none' }], { duration: 400, delay: 320, easing: 'cubic-bezier(.5,0,.9,.55)', fill: 'backwards' }).finished;
+  book.animate([{ transform: 'none' }, { transform: 'translateY(-5px) rotate(.5deg)' }, { transform: 'none' }], { duration: 190, easing: 'ease-out' });
+  for (let i = 0; i < 16; i++) { const side = i % 2 ? 1 : -1, dust = book.appendChild(make('i', '', 'dust')); dust.style.cssText = `left:${side > 0 ? 96 : 2}%;background:${['#e2c99a', '#fff6dc', '#ff8a2b', '#86a9ff'][i % 4]}`; dust.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${side * (14 + Math.random() * 52)}px,${-8 - Math.random() * 30}px)`, opacity: 1, offset: .45 }, { transform: `translate(${side * (26 + Math.random() * 70)}px,${Math.random() * 16}px) scale(.4)`, opacity: 0 }], { duration: 420 + Math.random() * 260, easing: 'ease-out' }).finished.then(() => dust.remove()); }
+}
+/** Whether they've read it. Until most of the story has been on screen, anything that gives it away stays covered. After that, the bars wipe away when the tape is next in view. */
+function uncover() {
+  const night = $('.night'), watch = new IntersectionObserver(async list => { if (glide.away || !list.at(-1).isIntersecting) return; watch.disconnect(); await new Promise(r => setTimeout(r, 450)); const bars = [...night.querySelectorAll('[data-spoils]')].filter(b => b.offsetParent); bars.forEach((b, i) => { b.style.transitionDelay = `${Math.min(1.2, i * .14)}s`; }); night.classList.remove('covered'); setTimeout(() => bars.forEach(b => { b.style.transitionDelay = ''; }), 2000); }, { threshold: .4 }); watch.observe($('.cctv'));
+}
 function follow(which) {
-  const read = () => { try { return JSON.parse(localStorage.getItem('read')) ?? []; } catch { return []; } }, done = () => { finished = true; $('.night').classList.remove('covered'); try { if (!read().includes(which)) localStorage.setItem('read', JSON.stringify([which, ...read()].slice(0, 60))); } catch {} };
-  if (read().includes(which)) return done(); $('.night').classList.add('covered'); const all = [...document.querySelectorAll('.pages > p')], seen = new Set(), watch = new IntersectionObserver(list => { if (glide.away) return; for (const e of list) if (e.isIntersecting) seen.add(e.target); if (seen.size >= all.length * .7) { watch.disconnect(); done(); } }); for (const p of all) watch.observe(p);
+  const read = () => { try { return JSON.parse(localStorage.getItem('read')) ?? []; } catch { return []; } }, done = () => { uncover(); try { if (!read().includes(which)) localStorage.setItem('read', JSON.stringify([which, ...read()].slice(0, 60))); } catch {} };
+  if (read().includes(which)) return; $('.night').classList.add('covered'); const all = [...document.querySelectorAll('.pages > p')], seen = new Set(), watch = new IntersectionObserver(list => { if (glide.away) return; for (const e of list) if (e.isIntersecting) seen.add(e.target); if (seen.size >= all.length * .7) { watch.disconnect(); done(); } }); for (const p of all) watch.observe(p);
 }
 function reading({ number, placed, due, words, note, book: b }) {
   for (const el of document.querySelectorAll('.three')) el.textContent = words ?? ''; $('.end .keep').hidden = !words;
@@ -69,7 +92,7 @@ function reading({ number, placed, due, words, note, book: b }) {
   find = shelf ? 'Find their ideas in it' : 'Find my ideas in it'; $('.made button').textContent = find; $('.made button').dataset.cursor = `${find}|Where each one ended up`; $('.made span').textContent = told.size === b.ideas.length ? `All ${told.size} made it in` : `${told.size} of ${b.ideas.length} made it in`; write($('.ask p'), b.question);
   const minutes = first && end ? Math.max(1, Math.round((end.at - first.at) / 60_000)) : 0, lines = Map.groupBy(b.tape?.bubbles ?? [], x => x.event); $('.took').textContent = note ?? (minutes ? `It took him ${minutes < 120 ? `${minutes} minute${minutes > 1 ? 's' : ''}` : `${Math.round(minutes / 60)} hours`}. He’ll tell you it took all night.` : '');
   $('.night ol').replaceChildren(...b.night.map(e => { const li = make('li', '', `by-${e.who}`), box = make('div'); const told = make('p'); told.append(make('span', curly(e.say ?? ''))); if (!['woke', 'listened', 'drafted', 'slept'].includes(e.type)) told.firstChild.dataset.spoils = ''; box.append(told, ...(e.model ? [make('small', e.model.split('/').pop())] : []), ...(lines.get(e.n) ?? []).map(x => { const q = make('q', '', x.who === 'foreman' ? 'eye' : ''), said = make('span', curly(x.line)); if (x.spoils) said.dataset.spoils = ''; q.append(said); return q; })); li.append(make('time', hour(e.at)), box); return li; }));
-  film = tape($('.cctv'), { book: shelf ? { ...b, night: b.night.map(e => ({ ...e, safe: e.safe?.replace('your ramble', 'the ramble') })) } : b, due, covered: () => !finished }); follow(name);
+  film = tape($('.cctv'), { book: shelf ? { ...b, night: b.night.map(e => ({ ...e, safe: e.safe?.replace('your ramble', 'the ramble') })) } : b, due, told: (what, s) => remarks(what, s, b) }); company(); follow(name); ribbon(); land();
   $('.said summary').textContent = shelf ? 'What they actually said' : 'What you actually said'; $('.said p').textContent = b.ramble; setTimeout(() => say('smith', shelf ? 'Go on. That one’s finished.' : 'Here. Read it quietly.', 6), 700); setTimeout(() => say('eye', b.passed ? 'It is acceptable.' : 'I did not approve this.', 3), 5200);
 }
 function lost(title, line) { $('.wait').hidden = false; $('.wait .ticket').hidden = true; $('.wait h1').textContent = title; $('.wait .lead').textContent = line; act('wait'); begin(); }

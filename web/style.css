@@ -75,7 +75,7 @@ time { font-size:52.632px; line-height:1; }
 [data-name=check] h2 { color:var(--brown); font-size:26.316px; line-height:1.2; } .tally { color:#8a5a3a; font-size:14.5px; white-space:nowrap; }
 .script { max-height:232px; margin:12px -12px 14px; padding:8px 12px; overflow-y:auto; border-radius:4px; font-size:17px; line-height:27px; outline:none; white-space:pre-wrap; scrollbar-width:thin; scrollbar-color:#c9a878 transparent; background:linear-gradient(#e2c99a88 1px,transparent 1px) 0 7px/100% 27px local; } .script:focus { box-shadow:0 0 0 2px #d4501c66; }
 .script:empty::before { content:"So there’s this ferry…"; color:#a88a68; }
-mark { background:#ff8a2b3d; color:inherit; box-shadow:0 2px 0 #d4501c; }
+mark { background:linear-gradient(#d4501c 0 0) 0 100%/100% 2px no-repeat #ff8a2b3d; color:inherit; } .pencil { animation:pencil .42s steps(7) backwards; } @keyframes pencil { from { background-size:0 2px; background-color:#ff8a2b00; } }
 [data-name=check] .main { background:#a83c18; color:var(--paper); } [data-name=check] .main:hover { background:#d4501c; } [data-name=check] .quiet { color:#8a5a3a; } [data-name=check] .quiet:hover { color:var(--brown); }
 [data-name=check] .row { justify-content:flex-start; } .cross { display:grid; place-items:center; width:44px; height:44px; margin-left:auto; border-radius:50%; background:none; color:#6b3a26; transition:background .15s,color .15s; } .cross:hover { background:#a83c18; color:var(--paper); }
 .rolling { position:absolute; z-index:4; background:linear-gradient(#fff6dc 0 26%,#f3e2b8 0 52%,#e2c99a 0 78%,#b8915c 0); } .rolling::before,.rolling::after { content:""; position:absolute; top:-3px; bottom:-3px; width:9px; background:linear-gradient(#ff8a2b 0 50%,#a83c18 0); } .rolling::before { left:-9px; } .rolling::after { right:-9px; }
@@ -114,5 +114,19 @@ mark { background:#ff8a2b3d; color:inherit; box-shadow:0 2px 0 #d4501c; }
   .library .leaf { padding:28px 22px 30px; } .library .cross { right:10px; top:22px; } .library h2 { font-size:32px; } [data-name=sent] .row .quiet { padding:0 8px; font-size:16px; } .keep { font-size:14.5px; }
   .brand { gap:8px; margin-left:-4px; font-size:21.053px; } .stub { padding:16px 9px 12px; font-size:12.5px; line-height:16px; } .stub b { font-size:18.421px; line-height:20px; } .row { gap:2px; } .row .main { padding:0 20px; } .row .quiet { padding:0 12px; } [data-name=think] { white-space:normal; } [data-name=sent] h2 { font-size:52.632px; } .ticket { flex-wrap:wrap; justify-content:center; } .ticket p { flex:1; padding:12px 18px; } .ticket b { font-size:26.316px; } .ticket button { width:100%; height:48px; } .ticket p:nth-child(2) { border-right:0; }
 }
+/* Small movements. Each is short, plays once, and is off for anyone who has asked for less motion. */
+/* Same room, new page: the workshop holds still and only the words change. The old picture stays until the new scene has drawn over it. */
+.stage { view-transition-name:workshop; } .hero { view-transition-name:words; } .brand { view-transition-name:sign; } #note { view-transition-name:stub; } .foreman { view-transition-name:eye; }
+::view-transition-group(*) { animation-duration:.42s; } ::view-transition-old(workshop),::view-transition-new(workshop),::view-transition-old(sign),::view-transition-new(sign) { animation:none; mix-blend-mode:normal; }
+/* His shelf drops in like a sheet of paper, and slides back up. */
+.library { transition:display .24s allow-discrete,overlay .24s allow-discrete; } .library::backdrop { transition:background .24s,display .24s allow-discrete,overlay .24s allow-discrete; } .library:not([open])::backdrop { background:#0000; } @starting-style { .library[open]::backdrop { background:#0000; } }
+.library .leaf { transform:translateY(-34vh) rotate(-2deg); opacity:0; transition:transform .22s cubic-bezier(.6,0,1,.7),opacity .18s .04s; } .library[open] .leaf { transform:none; opacity:1; transition:transform .46s cubic-bezier(.25,1.32,.5,1),opacity .12s; } @starting-style { .library[open] .leaf { transform:translateY(-34vh) rotate(-2deg); opacity:0; } }
+/* The ticket feeds out of its slot line by line, then tears off. */
+.slot { display:block; width:210px; height:3px; margin:0 auto -3px; background:#2f5fd0; opacity:0; } .printing .slot { animation:slot 1.3s .15s; } @keyframes slot { 12%,72% { opacity:1; } }
+.printing .ticket { animation:feed .72s .25s steps(9) backwards,tear .36s .97s; } @keyframes feed { from { transform:translateY(-100%); clip-path:inset(100% -4px 0); } to { transform:none; clip-path:inset(0 -4px 0); } } @keyframes tear { 35% { transform:translateY(7px) rotate(.9deg); } 70% { transform:translateY(2px) rotate(-.4deg); } }
+/* His three words are stamped on, and glow again on his next three hammer blows. */
+.stamp { display:inline-block; animation:stamp .5s backwards; } @keyframes stamp { from { transform:scale(1.9); opacity:0; color:#fff6dc; } 32% { transform:scale(.94); opacity:1; color:#ffd27a; } 50% { transform:none; } } .stamp.hot { animation:hot .9s; } @keyframes hot { from { color:#ffd27a; } 40% { color:#ff8a2b; } }
+/* The number of places left turns over like a take-a-number sign. */
+.flip { display:inline-block; min-width:1ch; font-weight:500; color:var(--ink); }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } }
 @media (max-width:374px) { [data-name=sent] h2 { font-size:47.368px; } }

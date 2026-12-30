@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your order | Ramblesmith</title>
   <meta name="theme-color" content="#000000">
+  <style>@media (prefers-reduced-motion:no-preference) { @view-transition { navigation:auto; } }</style><!-- here and not in style.css, because the browser needs it before the first picture -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/GeistPixel-Square.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
@@ -23,7 +24,7 @@
     <section class="sofar" hidden><h2>So far</h2><ol class="progress"></ol></section>
     <article class="book" hidden>
       <div class="cover"><img alt=""><h1></h1></div>
-      <div class="sheet">
+      <div class="sheet"><i class="ribbon" aria-hidden="true"></i>
         <p class="blurb"></p><p class="meta"></p>
         <div class="made"><button type="button" aria-pressed="false" data-do="made" >Find my ideas in it</button><button type="button" data-do="watch" data-cursor="Watch him make it|The bits that give it away are covered">Watch him make it</button><span></span></div>
         <div class="pages"></div>

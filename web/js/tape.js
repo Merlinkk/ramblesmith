@@ -26,20 +26,20 @@ export function reel(book, due) {
   return { shots, long: at };
 }
 
-/** Builds the player inside `host`. covered() says whether the story should still be kept secret. */
-export function tape(host, { book, due, covered }) {
+/** Builds the player inside `host`. told(what, shot) hears about 'play', 'pause', 'back', 'skip', 'end' and 'shot', for anyone who wants to comment. */
+export function tape(host, { book, due, told = () => {} }) {
   const { shots, long } = reel(book, due), narrow = innerWidth <= 760, stage = forgeStage(narrow), left = narrow ? 0 : 80, W = narrow ? 180 : 240, H = 148, calm = matchMedia('(prefers-reduced-motion: reduce)');
   const screen = make('div', 'screen'), canvas = make('canvas'), hud = make('div', 'hud'), clock = make('b', 'clock'), day = make('span'), status = make('b', 'status'), bubble = make('p', 'say smith'), eye = make('p', 'eye-says'), start = make('button', 'start'), bar = make('div', 'bar'), play = make('button', 'play'), track = make('div', 'track'), slide = make('input'), about = make('div', 'about');
   canvas.width = W; canvas.height = H; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'Security camera footage of the smith at work'); start.type = play.type = 'button'; start.append(make('i'), 'Play the tape'); start.dataset.cursor = `Play the tape|${Math.round(long)} seconds, all real until he finishes`;
   const top = make('div'), low = make('div'); top.append(make('b', 'rec', 'REC'), clock); low.append(status, day); hud.append(top, low); hud.setAttribute('aria-hidden', 'true'); screen.append(canvas, hud, bubble, eye, start);
   Object.assign(slide, { type: 'range', min: 0, max: Math.round(long * 100), value: 0, step: 1 }); slide.setAttribute('aria-label', 'Where in the night'); track.append(slide); about.setAttribute('aria-live', 'polite');
-  for (const s of shots) { const tick = make('button', `tick ${s.event ? s.event.who : 'after'}`); tick.type = 'button'; tick.style.left = `${s.at / long * 100}%`; const what = s.event ? called(s.event) : s.extra; tick.setAttribute('aria-label', what); tick.dataset.cursor = what; tick.addEventListener('click', () => { seek(s.at + .01); }); track.append(tick); }
+  for (const s of shots) { const tick = make('button', `tick ${s.event ? `by-${s.event.who}` : 'later'}`); tick.type = 'button'; tick.style.left = `${s.at / long * 100}%`; const what = s.event ? called(s.event) : s.extra; tick.setAttribute('aria-label', what); tick.dataset.cursor = what; tick.addEventListener('click', () => { seek(s.at + .01); }); track.append(tick); }
   bar.append(play, track); host.replaceChildren(screen, bar, about);
   const g = canvas.getContext('2d'), out = new ImageData(W, H); let time = 0, playing = false, last = 0, drawn = -1, shown = null, started = false;
 
   const shotAt = t => shots.findLast(s => t >= s.at) ?? shots[0];
   function tell(s) { // what is happening, in words, under the screen
-    if (shown === s) return; shown = s; const e = s.event, secret = text => { const el = make('span', '', text); el.dataset.spoils = ''; return el; }, line = make('p', e ? `by-${e.who}` : 'after');
+    if (shown === s) return; shown = s; if (playing) told('shot', s); const e = s.event, secret = text => { const el = make('span', '', text); el.dataset.spoils = ''; return el; }, line = make('p', e ? `by-${e.who}` : 'after');
     if (e) { line.append(make('b', '', called(e))); about.replaceChildren(line); if (e.type !== 'woke' && e.type !== 'listened') { const more = make('p', 'more'); more.append(secret(e.say ?? '')); about.append(more); } if (e.notes?.length) { const list = make('ul'); for (const n of e.notes) { const li = make('li'); li.append(secret(n)); list.append(li); } about.append(list); } if (e.model) about.append(make('small', '', e.model.split('/').pop())); }
     else { line.append(make('b', '', s.extra)); about.replaceChildren(line); }
   }
@@ -54,12 +54,13 @@ export function tape(host, { book, due, covered }) {
     // His bubble is made exactly as wide as its longest line.
     const each = s.secs / Math.max(1, s.lines.length), line = started ? s.lines[Math.floor(into / each)] : null; for (const [el, who] of [[bubble, 'smith'], [eye, 'foreman']]) { const on = line?.who === who; el.classList.toggle('on', on); if (on && el.dataset.line !== line.line) { el.dataset.line = line.line; const words = make('span', '', line.line); if (line.spoils) words.dataset.spoils = ''; el.style.width = ''; el.replaceChildren(words); if (who === 'smith') { const range = document.createRange(); range.selectNodeContents(words); const lines = [...range.getClientRects()], pad = el.offsetWidth - words.parentElement.clientWidth + parseFloat(getComputedStyle(el).paddingLeft) * 2; if (lines.length) el.style.width = `${Math.ceil(Math.max(...lines.map(r => r.right)) - Math.min(...lines.map(r => r.left)) + pad) + 1}px`; } } }
     const size = canvas.clientWidth / W, wide = bubble.offsetWidth; bubble.style.transform = `translate(${Math.round(clamp((stage.crown[0] - left) * size - wide / 2, 6, canvas.clientWidth - wide - 6))}px,${Math.round(Math.max(38, stage.crown[1] * size - 12 - bubble.offsetHeight))}px)`;
-    slide.value = Math.round(time * 100); track.style.setProperty('--done', `${time / long * 100}%`); track.querySelectorAll('.tick').forEach((el, i) => el.classList.toggle('now', shots[i] === s)); tell(s); host.classList.toggle('covered', covered());
+    slide.value = Math.round(time * 100); track.style.setProperty('--done', `${time / long * 100}%`); track.querySelectorAll('.tick').forEach((el, i) => el.classList.toggle('now', shots[i] === s)); tell(s);
   }
-  function set(on) { playing = on; if (on) { started = true; if (time >= long - .05) time = 0; } host.classList.toggle('playing', on); host.classList.toggle('started', started); play.setAttribute('aria-label', on ? 'Pause' : 'Play'); play.dataset.cursor = on ? 'Pause' : 'Play'; last = performance.now(); }
-  function seek(t) { time = clamp(t, 0, long - .02); started = true; host.classList.add('started'); drawn = -1; }
-  slide.addEventListener('input', () => seek(slide.value / 100)); play.addEventListener('click', () => set(!playing)); start.addEventListener('click', () => set(true)); canvas.addEventListener('click', () => set(!playing));
+  function set(on) { playing = on; if (on) { started = true; if (time >= long - .05) time = 0; if (!host.classList.contains('started')) { screen.classList.add('waking'); setTimeout(() => screen.classList.remove('waking'), 800); } } host.classList.toggle('playing', on); host.classList.toggle('started', started); play.setAttribute('aria-label', on ? 'Pause' : 'Play'); play.dataset.cursor = on ? 'Pause' : 'Play'; last = performance.now(); }
+  let nudged = 0;
+  function seek(t) { const gone = t - time; if (Math.abs(gone) > 1 && performance.now() - nudged > 700) { nudged = performance.now(); told(gone < 0 ? 'back' : 'skip'); } time = clamp(t, 0, long - .02); started = true; host.classList.add('started'); drawn = -1; }
+  slide.addEventListener('input', () => seek(slide.value / 100)); const press = () => { set(!playing); told(playing ? 'play' : 'pause'); }; for (const el of [play, start, canvas]) el.addEventListener('click', press);
   let near = true; new IntersectionObserver(list => { near = list.at(-1).isIntersecting; if (!near && playing) set(false); }, { threshold: .05 }).observe(screen); set(false); draw(); tell(shots[0]);
-  (function loop(now) { requestAnimationFrame(loop); if (!near || document.hidden) { last = now; return; } if (playing) { time += Math.min(.1, (now - last) / 1000); if (time >= long) { time = long - .02; set(false); } } last = now; const tick = Math.floor(time * 12); if (tick !== drawn) { drawn = tick; draw(); } })(performance.now());
-  return { play: () => set(true), seek, get time() { return time; }, long, shots };
+  (function loop(now) { requestAnimationFrame(loop); if (!near || document.hidden) { last = now; return; } if (playing) { time += Math.min(.1, (now - last) / 1000); if (time >= long) { time = long - .02; set(false); told('end'); } } last = now; const tick = Math.floor(time * 12); if (tick !== drawn) { drawn = tick; draw(); } })(performance.now());
+  return { play: () => { set(true); told('play'); }, seek, get time() { return time; }, long, shots };
 }

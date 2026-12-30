@@ -6,6 +6,7 @@
   <title>Ramblesmith: ramble tonight, read it tomorrow</title>
   <meta name="description" content="Talk through the story that's stuck in your head. A tired pixel blacksmith turns it into a short story by morning.">
   <meta name="theme-color" content="#000000">
+  <style>@media (prefers-reduced-motion:no-preference) { @view-transition { navigation:auto; } }</style><!-- here and not in style.css, because the browser needs it before the first picture -->
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/GeistPixel-Square.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
@@ -34,7 +35,7 @@
         </div>
         <div class="face" data-name="sent" role="status">
           <h2 id="sent-title">Go to bed.</h2><p>He’s got it from here.</p>
-          <div class="ticket"><p><small>Order</small><b id="order">14</b></p><p><small>Ready after</small><b id="due">7 AM</b></p><button type="button" data-do="copy" data-cursor="Copy your link|Your story appears there">Copy your link</button></div>
+          <i class="slot" aria-hidden="true"></i><div class="ticket"><p><small>Order</small><b id="order">14</b></p><p><small>Ready after</small><b id="due">7 AM</b></p><button type="button" data-do="copy" data-cursor="Copy your link|Your story appears there">Copy your link</button></div>
           <p class="keep">Lost the link? He’ll take three words: <b id="words">damson goat kettle</b></p>
           <div class="row"><a class="quiet" id="watch" href="/" data-cursor="Check on him|Your story appears there too">Check on him</a><button type="button" class="quiet" data-do="remind" data-cursor="Remind me|Puts the link in your calendar">Remind me</button>
           <button type="button" class="quiet" data-do="reset" data-cursor="Another one?|He sighs quietly">Ramble again</button></div>

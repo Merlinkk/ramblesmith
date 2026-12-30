@@ -15,7 +15,7 @@ const hero = $('.hero'), words = $('.words'), desk = $('.desk'), faces = Object.
 // ---------- the scene
 let stage, unit = 3, title, own = []; const top = logo();
 const forge = yard({
-  fitted(made, size) { stage = made; stage.own = own; unit = size; arrange(true); }, strike(t) { title?.strike(t); },
+  fitted(made, size) { stage = made; stage.own = own; unit = size; arrange(true); }, strike(t) { title?.strike(t); const word = face === 'sent' && stamps.shift(); if (word) { word.style.animationDelay = '0s'; word.classList.add('hot'); } },
   under: y => face !== 'go' && y < pageOf(hero).y + pageOf(hero).h - 40, // the Foreman mustn't talk over the card
   clicked(thing) {
     if (thing.id === 'bin' && kept && face === 'go') { fishOut(); return true; }
@@ -76,7 +76,7 @@ function typing(message) { script.textContent = ''; $('[data-name=check] [data-d
 async function done() {
   if (!session) return; const { mic, from } = session, long = clock() - from; session = null; stage.level = 0; const sound = await mic.stop(); if (long < 1.5 && !PREVIEW) { say('smith', 'That was a cough.'); return cancel(); }
   show('think'); stage.act('think');
-  try { const parts = await transcribe(sound); if (face !== 'think') return; if (!parts.length) { stage.act('wait'); return typing('I didn’t catch a word of that. Type it?'); } $('#check-title').textContent = 'Did he hear you right?'; $('[data-name=check] [data-do=start]').textContent = 'Say it again'; script.replaceChildren(...parts.map(p => { if (p.sure) return document.createTextNode(p.text); const m = document.createElement('mark'); m.textContent = p.text; return m; })); tally(); show('check', script); stage.act('wait'); say('smith', 'Check the names. I can’t spell.', 4); if (PREVIEW) stub('Preview', 'Sample words'); }
+  try { const parts = await transcribe(sound); if (face !== 'think') return; if (!parts.length) { stage.act('wait'); return typing('I didn’t catch a word of that. Type it?'); } $('#check-title').textContent = 'Did he hear you right?'; $('[data-name=check] [data-do=start]').textContent = 'Say it again'; script.replaceChildren(...parts.map(p => { if (p.sure) return document.createTextNode(p.text); const m = document.createElement('mark'); m.textContent = p.text; m.className = 'pencil'; return m; })); script.querySelectorAll('mark').forEach((m, i) => { m.style.animationDelay = `${Math.min(2.4, .75 + i * .2)}s`; }); tally(); show('check', script); stage.act('wait'); say('smith', 'Check the names. I can’t spell.', 4); if (PREVIEW) stub('Preview', 'Sample words'); }
   catch (e) { stage.act('wait'); typing(e.status === 429 ? 'My ears need a rest. Type it?' : 'I lost my notes. Sorry. Type it?'); }
 }
 async function cancel() { turn++; forge.park(false); forge.hush('eye'); const s = session; session = null; stage.level = 0; show('go', $('[data-do=start]')); stage.act('leave'); if (s) { await s.mic.stop(); say('smith', 'Fine. Back to it.'); } }
@@ -85,10 +85,19 @@ async function cancel() { turn++; forge.park(false); forge.hush('eye'); const s 
 let ticket = null;
 async function hire(ramble) { if (PREVIEW) return { number: 14 }; const made = await ask('/api/orders', { ramble, zone: Intl.DateTimeFormat().resolvedOptions().timeZone }); mine.add(made); count(); return made; }
 function print(o) { ticket = o; const h = new Date().getHours(); $('#sent-title').textContent = h >= 20 || h < 5 ? 'Go to bed.' : 'See you then.'; $('#order').textContent = o.number; if (o.due) $('#due').textContent = morningOf(o.due); if (o.words) $('#words').textContent = o.words; for (const el of [$('#watch'), $('[data-do=remind]')]) el.hidden = !o.id; if (o.id) $('#watch').href = `/s/${o.id}`; }
+/** Shows the ticket: it feeds out of its slot, tears off, and gets its three words stamped on one at a time. */
+let stamps = [];
+function handOver(focus) { show('sent', focus); stamps = $('#words').textContent.split(' ').map((w, i) => Object.assign(document.createElement('span'), { className: 'stamp', textContent: w, style: `animation-delay:${1.25 + i * .26}s` })); $('#words').replaceChildren(...stamps.flatMap((s, i) => i ? [' ', s] : [s])); faces.sent.classList.add('printing'); setTimeout(() => faces.sent.classList.remove('printing'), 1700); }
+/** A line with one number in it, which turns over when it changes. */
+let places = null;
+function turnOver(before, number, after) {
+  const line = $('#places'), was = places; places = number; let digit = line.querySelector('.flip'); if (!digit) digit = Object.assign(document.createElement('b'), { className: 'flip' }); line.replaceChildren(before, digit, after); if (was === null || was === number || calm.matches) { digit.textContent = number; return; }
+  digit.textContent = was; digit.animate([{ transform: 'none' }, { transform: 'perspective(90px) rotateX(-90deg)' }], { duration: 150, easing: 'ease-in' }).finished.then(() => { digit.textContent = number; digit.animate([{ transform: 'perspective(90px) rotateX(90deg)' }, { transform: 'perspective(90px) rotateX(-14deg)', offset: .7 }, { transform: 'none' }], { duration: 260, easing: 'ease-out' }); });
+}
 /** The counter: how many places the next night has, and the promise in the headline kept honest when it isn't tomorrow. */
 async function count() {
   if (PREVIEW) return; let c; try { c = await ask(`/api/counter?zone=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`); } catch { return; }
-  const day = c.due && new Date(c.due).toLocaleDateString('en-US', { weekday: 'long' }); $('#places').textContent = !c.left ? 'He’s booked solid. Come back tomorrow.' : c.tonight ? `${c.left} of ${c.room} places left tonight` : `Tonight’s full. ${c.left} of ${c.room} places left for ${day}`;
+  const day = c.due && new Date(c.due).toLocaleDateString('en-US', { weekday: 'long' }); if (!c.left) { places = null; $('#places').textContent = 'He’s booked solid. Come back tomorrow.'; } else { const line = left => turnOver(c.tonight ? '' : 'Tonight’s full. ', left, ` of ${c.room} places left ${c.tonight ? 'tonight' : `for ${day}`}`); if (places === null && c.left < c.room) { line(c.room); setTimeout(() => line(c.left), 900); } else line(c.left); }
   if (c.due && !c.tonight) $('.lead').textContent = `Tell him the story that’s stuck in your head, umms and all. ${day} morning, it’s written.`; arrange(true);
 }
 /** A line at the top for whoever comes back: their last order, and whether it's done. */
@@ -106,16 +115,18 @@ async function drop(sprite, paint, wide, tall, size, x, y, shown) {
   await new Promise(over => { const from = clock(), long = .72; (function fall() { const k = clamp((clock() - from) / long), to = place(stage.hands), s = size + (unit - size) * k, turn = Math.round(k * 4) * 90; Object.assign(paper.style, { width: `${wide * s}px`, transform: `translate(${x + (to.x - wide / 2 * unit - x) * k}px,${y - 60 * Math.sin(k * Math.PI) * (1 - k) + (to.y - y) * k * k}px) rotate(${turn % 180}deg)` }); if (k < 1) requestAnimationFrame(fall); else over(); })(); });
   paper.remove();
 }
+/** Takes the page away for good before undoing what rolled it up, or it would flash back for a moment. */
+function vanish(effect) { Object.assign(faces.check.style, { transition: 'none', visibility: 'hidden' }); effect.cancel(); setTimeout(() => { Object.assign(faces.check.style, { transition: '', visibility: '' }); }, 400); }
 async function send() {
   if (!script.innerText.trim()) { say('smith', 'It’s blank. That’s not a story.'); script.focus(); return; }
   const button = $('[data-do=send]'); if (button.disabled) return; button.disabled = true; try { print(await hire(script.innerText.trim())); } catch (e) { return say('smith', e.message, 4); } finally { button.disabled = false; } if (face !== 'check') return;
-  if (calm.matches) { stage.act('caught'); return show('sent', $('[data-do=copy]')); }
+  if (calm.matches) { stage.act('caught'); return handOver($('[data-do=copy]')); }
   stage.act('deliver'); say('smith', 'Throw it here.', 2); const sheetAt = pageOf(faces.check), roll = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'rolling' })), quick = { fill: 'forwards', easing: 'cubic-bezier(.5,0,.3,1)' };
   Object.assign(roll.style, { left: `${sheetAt.x}px`, top: `${sheetAt.y + sheetAt.h - 14}px`, width: `${sheetAt.w}px`, height: '14px' });
   const cut = faces.check.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: `inset(0 0 ${sheetAt.h - 20}px 0)` }], { ...quick, duration: 950 }); await roll.animate([{ top: `${sheetAt.y + sheetAt.h - 14}px`, height: '14px' }, { top: `${sheetAt.y}px`, height: '36px' }], { ...quick, duration: 950 }).finished;
   desk.style.opacity = 0; const size = unit * 2, w = SCROLL[0].length * size, x = sheetAt.x + sheetAt.w / 2 - w / 2; await roll.animate([{ left: `${sheetAt.x}px`, width: `${sheetAt.w}px` }, { left: `${x + size * 2}px`, width: `${w - size * 4}px` }], { ...quick, duration: 340 }).finished;
   await drop(SCROLL, SCROLL_PAINT, 13, 6, size, x, sheetAt.y, () => roll.remove());
-  stage.act('caught'); cut.cancel(); show('sent'); remember(); desk.style.opacity = ''; await wait(500); say('smith', 'Hm. …Fine.', 1.6); await wait(3600); forge.park(false); say('eye', 'I will count the hits.');
+  stage.act('caught'); vanish(cut); handOver(); remember(); desk.style.opacity = ''; await wait(500); say('smith', 'Hm. …Fine.', 1.6); await wait(3600); forge.park(false); say('eye', 'I will count the hits.');
 }
 
 // ---------- or crumpled up and binned. It stays in the bin until the next ramble, in case that was a mistake
@@ -128,7 +139,7 @@ async function binIt() {
   const rough = (mess, seed) => `polygon(${Array.from({ length: 20 }, (_, i) => { const a = i / 20 * Math.PI * 2, box = .5 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))), r = box * (1 - mess) + (.42 + noise(i, seed) * .1) * mess - noise(i, seed + 5) * .16 * mess * (1 - mess) * 4; return `${(50 + Math.cos(a) * r * 100).toFixed(1)}% ${(50 + Math.sin(a) * r * 100).toFixed(1)}%`; }).join(',')})`, ball = 7 * size;
   const crumple = faces.check.animate([{ clipPath: rough(0, 1), transform: still }, { clipPath: rough(.45, 2), transform: `${still} scale(.8,.74) rotate(-3deg)`, offset: .3 }, { clipPath: rough(.75, 3), transform: `${still} scale(.5,${Math.min(.6, at.w * .4 / at.h)}) rotate(5deg)`, offset: .62 }, { clipPath: rough(1, 4), transform: `${still} scale(${ball / at.w},${ball / at.h}) rotate(-20deg)` }], { duration: 760, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' });
   await crumple.finished; await drop(BALL, CREAM, 7, 6, size, cx - ball / 2, cy - 3 * size, () => { desk.style.opacity = 0; });
-  stage.act('binned'); stage.kept = true; crumple.cancel(); show('go', $('[data-do=start]')); desk.style.opacity = ''; say('smith', 'Never happened.', 1.8); forge.park(false); await wait(3000); if (face === 'go' && kept) say('smith', 'It’s in the bin, if you want it back.', 3.4);
+  stage.act('binned'); stage.kept = true; vanish(crumple); show('go', $('[data-do=start]')); desk.style.opacity = ''; say('smith', 'Never happened.', 1.8); forge.park(false); await wait(3000); if (face === 'go' && kept) say('smith', 'It’s in the bin, if you want it back.', 3.4);
 }
 function fishOut() { const { title: name, again, nodes } = kept; forget(); forge.park(true); script.replaceChildren(...nodes); $('#check-title').textContent = name; $('[data-name=check] [data-do=start]').textContent = again; tally(); show('check', script); stage.act('wait'); say('smith', 'Make up your mind.', 2.4); }
 
@@ -142,4 +153,4 @@ script.addEventListener('input', () => { for (const m of script.querySelectorAll
 script.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); });
 
 if (PREVIEW) stub('Preview', 'Not the real thing'); else stub('Not sure yet?', 'Read a story', '/shelf/the-damson-pot', 'Read one|A lighthouse, a goat and a lot of jam'); remember(); count(); forge.open(t => { if (session) listening(t); }, t => { top.draw(t); if (face === 'go') title?.draw(t); }); show('go'); headline($('h1'), calm).then(made => { title = made; title.draw(clock()); arrange(true); });
-document.fonts.ready.then(() => arrange(true));
+document.fonts.ready.then(() => arrange(true)); setInterval(() => { if (!document.hidden && face === 'go') count(); }, 45_000); // somebody else may take a place

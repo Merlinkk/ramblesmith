@@ -13,7 +13,7 @@ export const pageOf = el => { const r = el.getBoundingClientRect(); return { x: 
  * clicked(thing) may take a click on something in the scene by returning true. under(y) says whether a bubble whose top is at y should go below the Foreman instead.
  */
 export function yard({ fitted = () => {}, strike = () => {}, clicked = () => false, under = () => false }) {
-  const box = $('.stage'), canvas = $('.stage canvas'), bubbles = { smith: { el: $('.say.smith'), off: 0 }, eye: { el: $('.say.eye'), off: 0 } }; let stage, g, unit = 3, mouse = null, slept = false, checked = 0, last = 0;
+  const box = $('.stage'), canvas = $('.stage canvas'), bubbles = { smith: { el: $('.say.smith'), off: 0 }, eye: { el: $('.say.eye'), off: 0 } }; let stage, g, unit = 3, mouse = null, slept = false, checked = 0, last = 0, visiting = false;
   const place = ([x, y]) => { const r = canvas.getBoundingClientRect(); return { x: r.left + scrollX + x * unit, y: r.top + scrollY + y * unit }; }, inScene = (x, y) => { const r = canvas.getBoundingClientRect(); return [(x - r.left) / unit, (y - r.top) / unit]; };
   function say(who, text, seconds = 2.8) { const b = bubbles[who]; b.el.textContent = text; b.off = clock() + seconds; b.el.classList.add('on'); }
   let told = ''; const another = list => (told = pick(list.filter(l => l !== told))); // never the same answer twice running
@@ -43,7 +43,8 @@ export function yard({ fitted = () => {}, strike = () => {}, clicked = () => fal
   const corner = () => { const s = pageOf(box), wide = innerWidth > 760; return { x: innerWidth - (wide ? 78 : 40), y: Math.min(s.y + s.h - (wide ? 96 : 34), scrollY + innerHeight - (wide ? 74 : 40)) }; };
   const tip = pointer((target, e) => target === canvas && e ? stage.hit(...inScene(e.clientX, e.clientY))?.label : undefined);
 
-  function draw(t) {
+  function draw(t, away) {
+    if (away) { eyes.frame(t, mouse, calm.matches); moveBubbles(t); return; } // the scene has scrolled off, but he's visiting something further down
     const over = mouse && document.elementFromPoint(mouse.cx, mouse.cy) === canvas ? inScene(mouse.cx, mouse.cy) : null; stage.hover = over ? stage.hit(...over) : null; g.putImageData(new ImageData(stage.frame(t, over), stage.W, stage.H), 0, 0);
     if (stage.asleep && !slept) { slept = true; eyes.alert(6); setTimeout(() => stage.asleep && say('eye', 'Asleep. Noted.', 2.4), 1500); } if (!stage.asleep) slept = false;
     eyes.frame(t, mouse, calm.matches); moveBubbles(t); if (t > checked) { checked = t + .12; tip.refresh(); }
@@ -59,10 +60,15 @@ export function yard({ fitted = () => {}, strike = () => {}, clicked = () => fal
 
   return {
     place, say, hush, eyes, /** Sends the Foreman to his corner, or lets him go. */ park(on) { eyes.park(on ? corner : null); },
+    /** Calls him over to something else on the page: where to hover, and what to look at (it's given the mouse). null sends him home. */
+    visit(spot, look) {
+      if (!spot) { if (!visiting) return; visiting = false; hush('eye'); eyes.park(null); eyes.jump({ x: innerWidth * .6, y: pageOf(canvas).y + 60 }); return; }
+      if (visiting) return; visiting = true; const to = spot(); if (Math.abs(eyes.place.y - to.y) > innerHeight) eyes.jump({ x: innerWidth - 24, y: to.y - 130 }); eyes.park(spot, () => look(mouse));
+    },
     /** Sizes the scene and keeps it moving. before and after run around every picture. */
     open(before = () => {}, after = () => {}) {
       fit(); addEventListener('resize', fit);
-      (function loop(now) { requestAnimationFrame(loop); if (document.hidden || now - last < (calm.matches ? 480 : 31) || canvas.getBoundingClientRect().bottom < -60) return; last = now; const t = clock(); before(t); draw(t); after(t); })(0);
+      (function loop(now) { requestAnimationFrame(loop); const away = canvas.getBoundingClientRect().bottom < -60; if (document.hidden || now - last < (calm.matches ? 480 : 31) || (away && !visiting)) return; last = now; const t = clock(); if (away) return draw(t, true); before(t); draw(t); after(t); })(0);
     },
   };
 }
