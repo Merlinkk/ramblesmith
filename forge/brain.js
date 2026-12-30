@@ -9,19 +9,31 @@ export function readJson(text) {
   return JSON.parse(text.slice(from, to + 1));
 }
 
+/** Gemini's answer arrives in pieces, one JSON object per "data:" line. A plain JSON answer is read too, in case something on the way joined them up. */
+function pieces(sent) {
+  const whole = sent.trim(); if (/^[[{]/.test(whole)) return [JSON.parse(whole)].flat();
+  return whole.split(/\r?\n/).filter(line => line.startsWith('data:')).map(line => JSON.parse(line.slice(5)));
+}
+
 // The two kinds of API we talk to. Each says how to ask, and how to read the answer.
 const DOORS = {
   gemini: {
-    path: model => `/v1beta/models/${model}:generateContent`,
+    // Fly.io's gateway hangs up when nothing has arrived after two minutes, and his best model thinks for longer than that before a story.
+    // So the answer is asked for as a stream, with the thinking included. The thoughts start the stream early, and read() leaves them out.
+    path: model => `/v1beta/models/${model}:streamGenerateContent?alt=sse`,
     keyed: key => ({ 'x-goog-api-key': key }),
-    body: (model, { system, user, heat, limit }) => ({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { temperature: heat, maxOutputTokens: limit } }),
-    read: ({ candidates }) => ({ text: (candidates?.[0]?.content?.parts ?? []).filter(part => !part.thought).map(part => part.text ?? '').join(''), cut: candidates?.[0]?.finishReason === 'MAX_TOKENS' }),
+    body: (model, { system, user, heat, limit }) => ({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { temperature: heat, maxOutputTokens: limit, ...(!/lite/.test(model) && { thinkingConfig: { includeThoughts: true } }) } }),
+    read: async reply => {
+      const got = pieces(await reply.text()), broke = got.find(piece => piece.error); if (broke) throw new Error(`${broke.error.code ?? ''} ${broke.error.message ?? 'stopped halfway'}`.trim());
+      const first = got.map(piece => piece.candidates?.[0]).filter(Boolean), end = first.findLast(c => c.finishReason)?.finishReason; if (first.length && !end) throw new Error('the reply stopped halfway');
+      return { text: first.flatMap(c => c.content?.parts ?? []).filter(part => !part.thought).map(part => part.text ?? '').join(''), cut: end === 'MAX_TOKENS' };
+    },
   },
   openrouter: {
     path: () => '/v1/chat/completions',
     keyed: key => ({ authorization: `Bearer ${key}` }),
     body: (model, { system, user, heat, limit }) => ({ model, temperature: heat, max_tokens: limit, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
-    read: ({ choices }) => ({ text: choices?.[0]?.message?.content ?? '', cut: choices?.[0]?.finish_reason === 'length' }),
+    read: async reply => { const { choices } = await reply.json(); return { text: choices?.[0]?.message?.content ?? '', cut: choices?.[0]?.finish_reason === 'length' }; },
   },
 };
 
@@ -30,26 +42,36 @@ const DOORS = {
 const HELIUM = 'gemini/gemini-4-helium', FLASH_38 = 'gemini/gemini-3.8-flash', FLASH_36 = 'gemini/gemini-3.6-flash', LITE = 'gemini/gemini-3.5-flash-lite';
 const FIRST = { draft: HELIUM, rewrite: HELIUM, mend: HELIUM, plan: FLASH_38, guess: FLASH_38, pick: FLASH_36, judge: FLASH_36, listen: LITE, wrap: LITE, talk: LITE };
 // Asked only when the first choice is busy or used up. These have a daily allowance of their own.
-const SPARE = ['gemini/gemini-3.7-flash', 'gemini/gemini-3-flash-preview', 'openrouter/particle-ai/particle-1:free'];
+const SPARE = ['gemini/gemini-3.7-flash', 'gemini/gemini-3-flash-preview', 'openrouter/nvidia/nemotron-3-ultra-550b-a55b:free'];
 export const STORIES_A_DAY = 5;
 export const modelsFor = job => [FIRST[job] ?? LITE, ...SPARE];
 
-/** `doors` is { gemini: { url, key }, openrouter: { url, key } }. Models whose door is missing are left out. */
-export function openBrain({ doors, models = modelsFor, tries = 3, pause = 8000, fetch = globalThis.fetch, onTrouble = () => {}, onAsk = () => {} }) {
+// The best model is often busy for a few minutes at a time. For the writing itself it's worth waiting, because he has all night and nobody is watching.
+const WORTH_WAITING = new Set(['draft', 'rewrite']), PATIENCE = [75_000, 240_000]; // few and far apart, because a busy answer may still count towards the day's twenty
+
+/** True when Fly.io's gateway is the problem and not the service behind it: no answer at all, or an error of the gateway's own, which has a word for a code where Google has a number. */
+export function gatewayTrouble(status, why = '') { if (!status || [401, 403, 404, 502, 504].includes(status)) return true; try { return typeof JSON.parse(why).error?.code === 'string'; } catch { return false; } }
+
+/**
+ * `doors` is { gemini: { url, key }, openrouter: { url, key } }. Models whose door is missing are left out.
+ * A door may have a `backup` of the same shape, used only when the door itself is broken: a connector that fails, not a model that's busy.
+ */
+export function openBrain({ doors, models = modelsFor, tries = 3, pause = 8000, patience = PATIENCE, fetch = globalThis.fetch, onTrouble = () => {}, onAsk = () => {} }) {
   const empty = new Set(); // models that said today's allowance is gone. Asking again would only be refused again
 
   async function once(name, question) {
-    const [door, ...rest] = name.split('/'), model = rest.join('/'), { path, keyed, body, read } = DOORS[door], { url, key } = doors[door];
+    const [door, ...rest] = name.split('/'), model = rest.join('/'), { path, keyed, body, read } = DOORS[door], { backup, ...front } = doors[door];
     onAsk(name);
-    const reply = await fetch(url.replace(/\/$/, '') + path(model), {
+    const send = ({ url, key }) => fetch(url.replace(/\/$/, '') + path(model), {
       method: 'POST', headers: { 'content-type': 'application/json', ...(key && keyed(key)) }, body: JSON.stringify(body(model, question)), signal: AbortSignal.timeout(300_000),
     });
+    let reply, why = ''; try { reply = await send(front); if (!reply.ok) why = await reply.text(); } catch (error) { if (!backup) throw error; }
+    if (backup && !reply?.ok && gatewayTrouble(reply?.status, why)) { onTrouble({ job: 'connector', model: name, why: `${reply?.status ?? 'no answer'}, so using our own key` }); reply = await send(backup); why = reply.ok ? '' : await reply.text(); }
     if (!reply.ok) {
-      const why = await reply.text();
       if (reply.status === 429 && /per.?day|daily/i.test(why)) empty.add(name);
-      throw new Error(`${reply.status} ${why.replace(/\s+/g, ' ').slice(0, 200)}`);
+      throw Object.assign(new Error(`${reply.status} ${why.replace(/\s+/g, ' ').slice(0, 200)}`), { busy: [429, 502, 503, 504, 529].includes(reply.status) });
     }
-    const { text, cut } = read(await reply.json());
+    const { text, cut } = await read(reply);
     if (!text.trim()) throw new Error('empty reply');
     if (cut) throw new Error('the reply was cut short');
     return text.trim();
@@ -62,13 +84,16 @@ export function openBrain({ doors, models = modelsFor, tries = 3, pause = 8000, 
     let last;
     for (let round = 0; round < tries; round++) {
       for (const name of names) {
-        if (empty.has(name)) continue;
-        try { return { made: shape(await once(name, { system, user, heat, limit })), model: name }; }
-        catch (error) { last = error; onTrouble({ job, model: name, why: error.message }); }
+        const waits = name === names[0] && !round && WORTH_WAITING.has(job) ? patience : [];
+        for (let go = 0; !empty.has(name); go++) {
+          try { return { made: shape(await once(name, { system, user, heat, limit })), model: name }; }
+          catch (error) { last = error; onTrouble({ job, model: name, why: error.message }); if (!error.busy || go >= waits.length) break; await wait(waits[go]); }
+        }
       }
       if (names.every(name => empty.has(name))) break;
       if (round < tries - 1) await wait(pause * 2 ** round);
     }
-    throw new Error(`${job}: no model gave a usable answer. Last problem: ${last?.message ?? 'every model has used up its allowance for today'}`);
+    // `spent` tells the night shift to wait for tomorrow's allowance rather than count this as a failure
+    throw Object.assign(new Error(`${job}: no model gave a usable answer. Last problem: ${last?.message ?? 'every model has used up its allowance for today'}`), { spent: names.every(name => empty.has(name)) });
   };
 }

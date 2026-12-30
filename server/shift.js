@@ -20,8 +20,9 @@ function clockIn(dir) {
 export async function shift({ orders, ask, now = Date.now, every = false, log = console, work = workTheNight }) {
   const clockOut = clockIn(orders.dir), done = []; if (!clockOut) { log.info('Somebody is already on shift.'); return done; }
   try {
-    for (const { id, number, ramble, tries, due, zone } of orders.waiting(every)) {
-      orders.update(id, { state: 'working', tries: tries + 1 }); log.info(`Order ${number}: starting.`);
+    for (const { id, number, ramble, tries, due, zone, begins: booked } of orders.waiting(every)) {
+      // Started early, it uses up today's allowance and not that night's, so the night gets its place back.
+      orders.update(id, { state: 'working', tries: tries + 1, begins: Math.min(booked, now()) }); log.info(`Order ${number}: starting.`);
       try { const book = await work({ ramble, order: orders.folder(id), ask }); orders.update(id, { state: 'ready', finished: now() }); done.push(id); log.info(`Order ${number}: "${book.title}", ${book.words} words.`); }
       catch (e) {
         log.error(`Order ${number}: ${e.message}`);

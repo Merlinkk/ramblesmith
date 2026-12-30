@@ -144,7 +144,7 @@ test('when a model is busy or answers badly, the next one is asked, through its 
   const line = phone(reply(503, { error: 'busy' }), gemini('nope'), reply(200, { choices: [{ message: { content: '{"a":1}' } }] }));
   const ask = openBrain({ doors, models: () => ['gemini/one', 'gemini/two', 'openrouter/x/three:free'], pause: 0, fetch: line.fetch });
   assert.deepEqual(await ask({ job: 'j', system: 's', user: 'u', shape: readJson }), { made: { a: 1 }, model: 'openrouter/x/three:free' });
-  assert.deepEqual(line.seen.map(s => s.url), ['http://g/v1beta/models/one:generateContent', 'http://g/v1beta/models/two:generateContent', 'http://o/v1/chat/completions']);
+  assert.deepEqual(line.seen.map(s => s.url), ['http://g/v1beta/models/one:streamGenerateContent?alt=sse', 'http://g/v1beta/models/two:streamGenerateContent?alt=sse', 'http://o/v1/chat/completions']);
   assert.equal(line.seen[0].body.systemInstruction.parts[0].text, 's');
   assert.equal(line.seen[2].body.model, 'x/three:free');
   assert.equal(line.seen[2].headers.authorization, 'Bearer k');
@@ -172,3 +172,21 @@ test('five stories fit in a day, even when all of them are rewritten twice', asy
 });
 
 test('a job with nothing connected says so', () => assert.rejects(openBrain({ doors: {} })({ job: 'draft' }), /no model is connected/));
+
+test('a long answer is read as it arrives in pieces, and one that stops halfway is not trusted', async () => {
+  const sent = (...parts) => new Response(parts.map(p => `data: ${JSON.stringify(p)}\r\n\r\n`).join(''), { status: 200, headers: { 'content-type': 'text/event-stream' } }), piece = (text, finishReason, thought) => ({ candidates: [{ content: { parts: [{ text, thought }] }, ...(finishReason && { finishReason }) }] });
+  const ask = answer => openBrain({ doors: { gemini: { url: 'http://g' } }, models: () => ['gemini/one'], tries: 1, fetch: async () => answer })({ job: 'draft', system: 's', user: 'u' });
+  assert.equal((await ask(sent(piece('hmm', null, true), piece('Once '), piece('upon '), piece('a goat.', 'STOP'), { usageMetadata: {} }))).made, 'Once upon a goat.');
+  await assert.rejects(ask(sent(piece('Once '), piece('upon'))), /stopped halfway/); await assert.rejects(ask(sent(piece('Once'), { error: { code: 503, message: 'busy' } })), /503 busy/); await assert.rejects(ask(sent(piece('Once', 'MAX_TOKENS'))), /cut short/); await assert.rejects(ask(sent()), /empty reply/);
+});
+
+test('for the writing, he waits for his best model when it is only busy', async () => {
+  const busy = () => reply(503, { error: 'high demand' }), names = () => ['gemini/best', 'gemini/spare'], run = (job, ...replies) => { const line = phone(...replies); return openBrain({ doors, models: names, pause: 0, patience: [0, 0], fetch: line.fetch })({ job, system: 's', user: 'u' }).then(r => [r.model, line.seen.length]); };
+  assert.deepEqual(await run('draft', busy(), busy(), gemini('done')), ['gemini/best', 3]); assert.deepEqual(await run('draft', busy(), busy(), busy(), gemini('done')), ['gemini/spare', 4]); assert.deepEqual(await run('judge', busy(), gemini('done')), ['gemini/spare', 2]);
+});
+
+test('our own key steps in when the connector breaks, and not when Google is merely busy', async () => {
+  const linked = { gemini: { url: 'http://connector', backup: { url: 'http://google', key: 'own' } } }, run = async (...replies) => { const line = phone(...replies); const r = await openBrain({ doors: linked, models: () => ['gemini/one'], tries: 1, pause: 0, patience: [], fetch: async (...a) => { const got = await line.fetch(...a); if (got === 'down') throw new Error('unreachable'); return got; } })({ job: 'judge', system: 's', user: 'u' }).catch(e => e.message); return [r.made ?? r, line.seen.map(s => `${s.url.split('/')[2]} ${s.headers['x-goog-api-key'] ?? 'no key'}`)]; };
+  for (const broken of ['down', reply(403, { error: 'denied' }), reply(502, { error: { code: 'operation_timeout' } }), reply(500, { error: { code: 'internal' } })]) assert.deepEqual(await run(broken, gemini('done')), ['done', ['connector no key', 'google own']]);
+  for (const busy of [reply(503, { error: { code: 503 } }), reply(429, { error: { code: 429 } })]) assert.deepEqual((await run(busy, gemini('done')))[1], ['connector no key']); assert.deepEqual((await run(gemini('fine')))[1], ['connector no key']);
+});

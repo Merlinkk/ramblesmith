@@ -28,3 +28,7 @@ test('it serves the page and nothing outside it', async () => {
   const at = await run(async () => ({ parts: [] })); assert.match(await (await fetch(at)).text(), /Ramblesmith/); assert.equal((await fetch(`${at}/js/app.js`)).status, 200);
   for (const path of ['/..%2fkeys%2fdeepgram_key.txt', '/%2e%2e/PLAN.md', '/..%5ckeys%5cgoogle_key.txt', '/nope.html', '/%zz']) assert.ok([400, 404].includes((await fetch(at + path)).status), path);
 });
+test('Deepgram falls back to our own key only when the connector fails', async () => {
+  const good = () => Response.json({ results: { channels: [{ alternatives: [{ words: [word('hi')] }] }] } }), run = async first => { const seen = []; const hear = ears({ url: 'http://connector', backup: 'own', fetcher: async (url, o) => { seen.push(`${new URL(url).host} ${o.headers.authorization ?? 'no key'}`); if (seen.length > 1) return good(); if (first === 'down') throw new Error('x'); return first; } }); await hear(Buffer.from('x'), 'audio/webm').catch(() => {}); return seen; };
+  assert.deepEqual(await run('down'), ['connector no key', 'api.deepgram.com Token own']); assert.deepEqual(await run(new Response('no', { status: 403 })), ['connector no key', 'api.deepgram.com Token own']); assert.deepEqual(await run(good()), ['connector no key']); assert.deepEqual(await run(new Response('bad sound', { status: 400 })), ['connector no key']);
+});

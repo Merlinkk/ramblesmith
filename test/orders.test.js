@@ -67,3 +67,7 @@ test('three words get you back, however you type them', async () => {
   for (const bad of ['', 'nope nope nope', null, o.words.split(' ')[0]]) assert.equal((await ask(bad)).status, 404); let last; for (let i = 0; i < 20; i++) last = (await ask('a b c')).status; assert.equal(last, 429); clock.t += HOUR + 1; assert.equal((await ask(o.words)).status, 200);
 });
 test('orders from before tickets had words are given some', () => { const { orders, dir } = book('2026-12-30T18:00:00Z'), o = orders.place(RAMBLE, 'Asia/Kolkata'); orders.update(o.id, { words: undefined }); assert.match(orderBook(dir).find(o.id).words, /^[a-z]+ [a-z]+ [a-z]+$/); });
+test('a story written early gives that night its place back', async () => {
+  const { orders, clock } = book('2026-12-30T04:00:00Z'); orders.place(RAMBLE, 'Asia/Kolkata'); orders.place(RAMBLE, 'Asia/Kolkata'); assert.equal(orders.opening('Asia/Kolkata').left, 3);
+  await shift({ orders, now: () => clock.t, log: quiet, every: true, work: writes }); assert.equal(orders.opening('Asia/Kolkata').left, 5);
+});
