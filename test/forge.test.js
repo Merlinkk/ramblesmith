@@ -162,13 +162,20 @@ test('a model that has used up its day is not asked again', async () => {
   assert.equal(none.seen.length, 1);
 });
 
-test('five stories fit in a day, even when all of them are rewritten twice', async t => {
+test('a full night fits in the free allowance, even when every story is rewritten twice', async t => {
   const bad = { ...good, guessed: true }, model = fake([bad, bad, { ...good, fixes: ['x'] }]);
   await workTheNight({ ramble: RAMBLE, order: openOrder(folder(t)), ask: model.ask });
   const used = {};
   for (const job of model.jobs()) used[modelsFor(job)[0]] = (used[modelsFor(job)[0]] ?? 0) + 1;
   assert.equal(model.jobs().filter(j => j === 'judge').length, 3);
   for (const [name, count] of Object.entries(used)) assert.ok(count * STORIES_A_DAY <= (/lite/.test(name) ? 500 : 20), `${name}: ${count} a story`);
+  for (const job of ['listen', 'plan', 'pick', 'draft', 'guess', 'judge', 'rewrite', 'mend', 'wrap', 'talk']) { const names = modelsFor(job); assert.equal(new Set(names).size, names.length); assert.ok(names.length >= 4, job); assert.ok(!names.some(n => /3\.7-flash|3\.5-flash$/.test(n)), 'those are other models under an old name'); }
+});
+
+test('used up and busy are told apart', async () => {
+  const doors = { gemini: { url: 'http://x' } }, used = () => new Response('{"error":{"code":429,"message":"Quota exceeded per day"}}', { status: 429 }), busy = () => new Response('{"error":{"code":503,"message":"high demand"}}', { status: 503 }), broken = () => new Response('{"error":{"code":400,"message":"no"}}', { status: 400 });
+  const ask = answers => openBrain({ doors, pause: 0, patience: [], models: () => Object.keys(answers).map(n => `gemini/${n}`), fetch: async url => answers[url.match(/models\/(\w+):/)[1]]() })({ job: 'draft' }).then(() => 'fine', e => [e.spent, e.busy]);
+  assert.deepEqual(await ask({ a: used, b: used, c: busy }), [true, false]); assert.deepEqual(await ask({ a: used, b: busy, c: busy }), [false, true]); assert.deepEqual(await ask({ a: busy, b: busy }), [false, true]); assert.deepEqual(await ask({ a: used, b: used, c: broken }), [false, false]);
 });
 
 test('a job with nothing connected says so', () => assert.rejects(openBrain({ doors: {} })({ job: 'draft' }), /no model is connected/));

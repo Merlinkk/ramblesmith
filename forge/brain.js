@@ -37,14 +37,16 @@ const DOORS = {
   },
 };
 
-// Each strong Gemini model allows 20 requests a day on the free tier, and Flash Lite allows 500 (checked December 30, 2026).
-// A story needs at most 4 from each strong model, so the day has room for five stories even when every one goes back in the fire twice.
-const HELIUM = 'gemini/gemini-4-helium', FLASH_38 = 'gemini/gemini-3.8-flash', FLASH_36 = 'gemini/gemini-3.6-flash', LITE = 'gemini/gemini-3.5-flash-lite';
-const FIRST = { draft: HELIUM, rewrite: HELIUM, mend: HELIUM, plan: FLASH_38, guess: FLASH_38, pick: FLASH_36, judge: FLASH_36, listen: LITE, wrap: LITE, talk: LITE };
-// Asked only when the first choice is busy or used up. These have a daily allowance of their own.
-const SPARE = ['gemini/gemini-3.7-flash', 'gemini/gemini-3-flash-preview', 'openrouter/nvidia/nemotron-3-ultra-550b-a55b:free'];
-export const STORIES_A_DAY = 5;
-export const modelsFor = job => [FIRST[job] ?? LITE, ...SPARE];
+// Each strong Gemini model allows 20 requests a day on the free tier, and the Lite ones 500 (checked December 30, 2026).
+// Retired names share an allowance with whatever replaced them: 3.7 Flash is really 3.8, and 3.5 Flash is really 3.6. So neither is any use as a spare.
+// Gemini 4 Hydrogen has an allowance of its own, but twice it hadn't finished a story after five minutes.
+const HELIUM = 'gemini/gemini-4-helium', FLASH_38 = 'gemini/gemini-3.8-flash', FLASH_36 = 'gemini/gemini-3.6-flash', FLASH_3 = 'gemini/gemini-3-flash-preview', LITE = 'gemini/gemini-3.5-flash-lite', LITE_31 = 'gemini/gemini-3.1-flash-lite', GEMMA = 'gemini/gemma-4-31b-it';
+// A story needs at most 3 from each strong model, even when it goes back in the fire twice. Six stories use 18 of the 20, which leaves a little for busy answers, since those seem to count too.
+const FIRST = { draft: HELIUM, rewrite: HELIUM, plan: FLASH_38, pick: FLASH_38, mend: FLASH_38, judge: FLASH_36, guess: FLASH_3 };
+export const STORIES_A_DAY = 6;
+// Asked in this order when the first choice is busy or used up. Fly.io's free OpenRouter line is shared by everybody, and is often used up by breakfast.
+const WRITERS = [FLASH_38, FLASH_3, FLASH_36, 'openrouter/nvidia/nemotron-3-ultra-550b-a55b:free', GEMMA], READERS = [FLASH_3, FLASH_36, FLASH_38, GEMMA, LITE], SMALL = [LITE, LITE_31, GEMMA, FLASH_3];
+export const modelsFor = job => [...new Set(['draft', 'rewrite', 'mend'].includes(job) ? [FIRST[job], ...WRITERS] : FIRST[job] ? [FIRST[job], ...READERS] : SMALL)];
 
 // The best model is often busy for a few minutes at a time. For the writing itself it's worth waiting, because he has all night and nobody is watching.
 const WORTH_WAITING = new Set(['draft', 'rewrite']), PATIENCE = [75_000, 240_000]; // few and far apart, because a busy answer may still count towards the day's twenty
@@ -81,19 +83,20 @@ export function openBrain({ doors, models = modelsFor, tries = 3, pause = 8000, 
   return async function ask({ job, system, user, heat = .7, limit = 30_000, shape = text => text }) {
     const names = models(job).filter(name => doors[name.split('/')[0]]?.url);
     if (!names.length) throw new Error(`${job}: no model is connected.`);
-    let last;
+    let last; const busy = new Set();
     for (let round = 0; round < tries; round++) {
       for (const name of names) {
         const waits = name === names[0] && !round && WORTH_WAITING.has(job) ? patience : [];
         for (let go = 0; !empty.has(name); go++) {
           try { return { made: shape(await once(name, { system, user, heat, limit })), model: name }; }
-          catch (error) { last = error; onTrouble({ job, model: name, why: error.message }); if (!error.busy || go >= waits.length) break; await wait(waits[go]); }
+          catch (error) { last = error; busy[error.busy ? 'add' : 'delete'](name); onTrouble({ job, model: name, why: error.message }); if (!error.busy || go >= waits.length) break; await wait(waits[go]); }
         }
       }
       if (names.every(name => empty.has(name))) break;
       if (round < tries - 1) await wait(pause * 2 ** round);
     }
-    // `spent` tells the night shift to wait for tomorrow's allowance rather than count this as a failure
-    throw Object.assign(new Error(`${job}: no model gave a usable answer. Last problem: ${last?.message ?? 'every model has used up its allowance for today'}`), { spent: names.every(name => empty.has(name)) });
+    // `spent`: most of them have used up today's allowance, and the rest are too busy to answer. `busy`: all of them might answer later. The night shift treats these differently from a real failure.
+    const left = names.filter(name => !empty.has(name)), waiting = left.every(name => busy.has(name)), spent = waiting && (names.length - left.length) * 2 > names.length;
+    throw Object.assign(new Error(`${job}: no model gave a usable answer. Last problem: ${last?.message ?? 'every model has used up its allowance for today'}`), { spent, busy: waiting && !spent });
   };
 }

@@ -56,6 +56,16 @@ const MOVES_LIST = [
   { id: 'read', name: 'Reads his own book', when: 'You’re checking the words', group: 'While you ramble', secs: 7, stool: true, step: (s, L) => ({ pose: read(L.x, L.t, s % 7 > 5.8), resting: true }) },
   { id: 'stand', name: 'Gets up', when: 'You’ve finished', group: 'While you ramble', secs: .45, stool: true, step(s, L) { const k = clamp(s / .45); return { pose: { ...blend(seated(L.x, L.t), idle(L.x, L.t), ease(k)), lean: mix(1.6, 0, k) + Math.sin(k * Math.PI) * 3 }, resting: true }; } },
 
+  { id: 'blast', name: 'Blows up the forge', when: 'He throws a ramble in, and there’s no heat left', group: 'When the heat runs out', secs: 2.6, step(s, L) {
+    const k = clamp((s - .12) / .5), back = ease(clamp((s - .9) / .5)), jump = { ...startle(L.x, k), tilt: undefined, soot: s > .3, eye: s < .3 ? 'open' : s % .9 < .16 ? 'shut' : 'open' }, dazed = { ...idle(L.x, L.t), lean: -.8, up: .3, soot: true, eye: s % .9 < .16 ? 'shut' : 'open', gaze: s > 1.7 ? 1 : -1 };
+    return { pose: blend(blend(idle(L.x, L.t), jump, ease(clamp((s - .06) / .34))), dazed, back), resting: true, heat: null, over({ put }, him) { if (s > .5) for (let i = 0; i < 9; i++) { const age = (L.t * .5 + i / 9) % 1; if (age < .75) put(him.crown[0] - 3 + (i % 3) * 3 + Math.sin(age * 8 + i) * 2, him.crown[1] - 2 - age * 16, age < .3 ? '#86a9ff' : '#1c3e95'); } } };
+  } },
+  { id: 'cold', name: 'Tries to keep warm', when: 'The fire’s out. No heat, no hammering', group: 'When the heat runs out', secs: 8, stool: true, step(s, L) {
+    const shiver = Math.sin(L.t * 34) * (Math.sin(L.t * 1.3) > .2 ? .35 : .1), blow = clamp(Math.sin(clamp((s % 8 - 4.6) / 2.6) * Math.PI) * 2.2), rub = Math.sin(L.t * 11) * 1.3 * (1 - blow);
+    return { pose: { ...seated(L.x, L.t), lean: 2.6 + shiver, dip: .8, nod: .2 + blow * .2, eye: blow > .5 ? 'shut' : 'half', near: { at: [-10.5 + blow * 1.2, -21.5 + rub - blow * 6] }, far: { at: [-12 + blow * 1.2, -21.5 - rub - blow * 6] } }, resting: true, heat: null,
+      over({ put }, him) { for (let i = 0; i < 12; i++) { const age = (L.t * .42 + i / 36) % 1; if (age < .5) put(him.mouth[0] - 3 - age * 26 - (i % 4), him.mouth[1] - age * 9 + Math.sin(i * 2.4) * (1 + age * 7), age < .16 ? '#e6edff' : age < .32 ? '#86a9ff' : '#2a5fe2'); } } };
+  } },
+
   { id: 'reach', name: 'Reaches up', when: 'Your page is rolling up', group: 'When you send it', secs: 1.05, step: (s, L) => ({ pose: reach(L.x, L.t), resting: true, heat: .1 }) },
   { id: 'scroll', name: 'Reads your scroll', when: 'He’s caught it', group: 'When you send it', secs: 1.5, step(s, L) { const pose = inspect(L.x, L.t, s / 1.5); pose.carry = held((place, at) => at(-15, -28), SCROLL, SCROLL_PAINT, -6, -3); return { pose, heat: .05, resting: true }; } },
   { id: 'throw', name: 'Throws it in the forge', when: 'Right after', group: 'When you send it', secs: 1.7, step(s, L) { const k = clamp(s / THROW), pose = lob(L.x, k); if (k < .62) pose.carry = held((place, at) => at(pose.near.at[0] - 2, pose.near.at[1] - 2), SCROLL, SCROLL_PAINT, -6, -3); return { pose, heat: null, resting: true, thrown: k >= .62 ? (s - THROW * .62) / .62 : null }; } },

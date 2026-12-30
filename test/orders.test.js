@@ -12,7 +12,7 @@ import { WORDS } from '../server/words.js';
 
 const quiet = { info() {}, error() {} }, folders = [], open = [], HOUR = 3_600_000, at = s => Date.parse(s), RAMBLE = 'so there is this lighthouse keeper and she writes letters to ships that already sank and one night one of them writes back to her';
 after(() => { open.forEach(s => s.close()); folders.forEach(f => rmSync(f, { recursive: true, force: true })); });
-const book = (t, more) => { const dir = mkdtempSync(join(tmpdir(), 'orders-')), clock = { t: at(t) }; folders.push(dir); return { dir, clock, orders: orderBook(dir, { now: () => clock.t, ...more }) }; };
+const book = (t, more) => { const dir = mkdtempSync(join(tmpdir(), 'orders-')), clock = { t: at(t) }; folders.push(dir); return { dir, clock, orders: orderBook(dir, { now: () => clock.t, room: 5, ...more }) }; };
 const STORY = { title: 'Return to Sender', blurb: 'b', question: 'q', words: 12, ideas: [{ id: 1, text: 'i', quote: 'letters to ships', main: true }], scenes: [[{ text: 'One.', from: [1] }]], mutter: 'm', tape: { bubbles: [] }, version: 1, passed: true, secret: 'x' };
 const writes = async ({ order }) => { order.mark('smith', 'woke', { say: 'w' }); order.mark('smith', 'planned', { say: 'Heats up three plans: The Spoiler.' }); order.save('book.json', JSON.stringify(STORY)); return STORY; };
 
@@ -36,9 +36,18 @@ test('a failure is tried again an hour later, three times at most', async () => 
   const { orders, clock } = book('2026-12-30T18:00:00Z'), o = orders.place(RAMBLE, 'Asia/Kolkata'); let tried = 0; const run = () => shift({ orders, now: () => clock.t, log: quiet, work: async () => { tried++; throw new Error('no'); } });
   await run(); await run(); assert.equal(tried, 1); for (let i = 0; i < 4; i++) { clock.t += HOUR + 1; await run(); } assert.equal(tried, 3); assert.equal(orders.find(o.id).state, 'stuck');
 });
-test('running out of allowance waits for tomorrow, costs no tries, and stops the queue', async () => {
-  const { orders, clock } = book('2026-12-30T18:00:00Z'), a = orders.place(RAMBLE, 'Asia/Kolkata'); orders.place(RAMBLE, 'Asia/Kolkata'); let tried = 0; await shift({ orders, now: () => clock.t, log: quiet, work: async () => { tried++; throw Object.assign(new Error('spent'), { spent: true }); } });
-  assert.equal(tried, 1); const now = orders.find(a.id); assert.equal(now.state, 'waiting'); assert.equal(now.tries, 0); assert.ok(now.begins > clock.t && allowanceDay(now.begins) !== allowanceDay(clock.t)); assert.ok(now.due > now.begins + HOUR && now.due > a.due, 'the ticket shows the new morning');
+test('when the free AI runs dry the fire goes out, and everybody in the pile gets a new time', async () => {
+  const { orders, clock } = book('2026-12-30T18:00:00Z'), [a, b] = [0, 1].map(() => orders.place(RAMBLE, 'Asia/Kolkata')); let tried = 0; const dry = async () => { tried++; throw Object.assign(new Error('spent'), { spent: true }); }; assert.equal(orders.cold(), 0);
+  await shift({ orders, now: () => clock.t, log: quiet, work: dry }); await shift({ orders, now: () => clock.t, log: quiet, work: dry }); assert.equal(tried, 1, 'nobody is asked again until it’s back'); const back = orders.cold(); assert.ok(back - clock.t > 13 * HOUR && back - clock.t < 15 * HOUR); assert.notEqual(allowanceDay(back), allowanceDay(clock.t));
+  for (const { id } of [a, b]) { const now = orders.find(id); assert.equal(now.state, 'waiting'); assert.equal(now.tries, 0); assert.equal(now.begins, back); assert.equal(now.due, back + HOUR); }
+  const late = orders.place(RAMBLE, 'Asia/Kolkata'); assert.ok(late.begins >= back, 'new ones are booked for after it’s back'); clock.t = back + 1; assert.equal(orders.cold(), 0); await shift({ orders, now: () => clock.t, log: quiet, work: writes }); assert.equal(orders.find(a.id).state, 'ready'); assert.equal(orders.find(b.id).state, 'ready');
+});
+test('when everything is only busy he looks again in half an hour, and it costs nobody a try', async () => {
+  const { orders, clock } = book('2026-12-30T18:00:00Z'), a = orders.place(RAMBLE, 'Asia/Kolkata'); for (let i = 0; i < 5; i++) { await shift({ orders, now: () => clock.t, log: quiet, work: async () => { throw Object.assign(new Error('503'), { busy: true }); } }); const now = orders.find(a.id); assert.equal(now.state, 'waiting'); assert.equal(now.tries, 0); assert.equal(now.begins, clock.t + HOUR / 2); clock.t = now.begins; } assert.equal(orders.cold(), 0);
+});
+test('a ramble handed in while the fire is out says so, and is kept', async () => {
+  const { orders, clock } = book('2026-12-30T20:00:00Z'), s = shop({ orders, log: quiet, now: () => clock.t }).listen(0, '127.0.0.1'); open.push(s); await once(s, 'listening'); const url = `http://127.0.0.1:${s.address().port}`, post = async () => (await fetch(`${url}/api/orders`, { method: 'POST', body: JSON.stringify({ ramble: RAMBLE, zone: 'Asia/Kolkata' }) })).json();
+  assert.equal((await post()).cold, undefined); const back = clock.t + 8 * HOUR; orders.goOut(back); const o = await post(); assert.equal(o.cold, back); assert.ok(o.due > back); const seen = await (await fetch(`${url}/api/orders/${o.id}`)).json(); assert.equal(seen.cold, back); assert.equal(seen.state, 'waiting'); clock.t = back + 1; assert.equal((await (await fetch(`${url}/api/orders/${o.id}`)).json()).cold, undefined);
 });
 test('a crash is picked up again, and two shifts never overlap', async () => {
   const { orders, clock } = book('2026-12-30T18:00:00Z'), o = orders.place(RAMBLE, 'Asia/Kolkata'); orders.update(o.id, { state: 'working', tries: 1 }); writeFileSync(join(orders.dir, 'shift.lock'), '999999999');

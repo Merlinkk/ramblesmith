@@ -6,7 +6,7 @@ import { openLibrary, shelfOf } from './library.js';
 import { logo, ticket as stub } from './nav.js';
 import { BALL, CREAM, SCROLL, SCROLL_PAINT } from './props.js';
 import { ask, linkTo, mine, morningOf, remind } from './tickets.js';
-import { calm, clock, pageOf, pick, yard } from './yard.js';
+import { calm, clock, pageOf, pick, until, yard } from './yard.js';
 
 const $ = (selector, from = document) => from.querySelector(selector), wait = ms => new Promise(done => setTimeout(done, ms));
 const PREVIEW = window.PREVIEW === true; // a preview has no server: the words are a sample, and it says so
@@ -16,6 +16,7 @@ const hero = $('.hero'), words = $('.words'), desk = $('.desk'), faces = Object.
 let stage, unit = 3, title, own = []; const top = logo();
 const forge = yard({
   fitted(made, size) { stage = made; stage.own = own; unit = size; arrange(true); }, strike(t) { title?.strike(t); const word = face === 'sent' && stamps.shift(); if (word) { word.style.animationDelay = '0s'; word.classList.add('hot'); } },
+  blew() { if (face !== 'sent') return; $('#sent-title').textContent = 'It went out.'; $('#sent-line').textContent = `Your ramble’s safe in the pile. The free AI he runs on is used up for today, and it’s back ${until(ticket.cold)}.`; arrange(); },
   under: y => face !== 'go' && y < pageOf(hero).y + pageOf(hero).h - 40, // the Foreman mustn't talk over the card
   clicked(thing) {
     if (thing.id === 'bin' && kept && face === 'go') { fishOut(); return true; }
@@ -84,7 +85,7 @@ async function cancel() { turn++; forge.park(false); forge.hush('eye'); const s 
 // ---------- the order book
 let ticket = null;
 async function hire(ramble) { if (PREVIEW) return { number: 14 }; const made = await ask('/api/orders', { ramble, zone: Intl.DateTimeFormat().resolvedOptions().timeZone }); mine.add(made); count(); return made; }
-function print(o) { ticket = o; const h = new Date().getHours(); $('#sent-title').textContent = h >= 20 || h < 5 ? 'Go to bed.' : 'See you then.'; $('#order').textContent = o.number; if (o.due) $('#due').textContent = morningOf(o.due); if (o.words) $('#words').textContent = o.words; for (const el of [$('#watch'), $('[data-do=remind]')]) el.hidden = !o.id; if (o.id) $('#watch').href = `/s/${o.id}`; }
+function print(o) { ticket = o; $('#sent-line').textContent = 'He’s got it from here.'; const h = new Date().getHours(); $('#sent-title').textContent = h >= 20 || h < 5 ? 'Go to bed.' : 'See you then.'; $('#order').textContent = o.number; if (o.due) $('#due').textContent = morningOf(o.due); if (o.words) $('#words').textContent = o.words; for (const el of [$('#watch'), $('[data-do=remind]')]) el.hidden = !o.id; if (o.id) $('#watch').href = `/s/${o.id}`; }
 /** Shows the ticket: it feeds out of its slot, tears off, and gets its three words stamped on one at a time. */
 let stamps = [];
 function handOver(focus) { show('sent', focus); stamps = $('#words').textContent.split(' ').map((w, i) => Object.assign(document.createElement('span'), { className: 'stamp', textContent: w, style: `animation-delay:${1.25 + i * .26}s` })); $('#words').replaceChildren(...stamps.flatMap((s, i) => i ? [' ', s] : [s])); faces.sent.classList.add('printing'); setTimeout(() => faces.sent.classList.remove('printing'), 1700); }
@@ -120,13 +121,13 @@ function vanish(effect) { Object.assign(faces.check.style, { transition: 'none',
 async function send() {
   if (!script.innerText.trim()) { say('smith', 'It’s blank. That’s not a story.'); script.focus(); return; }
   const button = $('[data-do=send]'); if (button.disabled) return; button.disabled = true; try { print(await hire(script.innerText.trim())); } catch (e) { return say('smith', e.message, 4); } finally { button.disabled = false; } if (face !== 'check') return;
-  if (calm.matches) { stage.act('caught'); return handOver($('[data-do=copy]')); }
+  const doomed = ticket.cold && forge.doom(ticket.cold); if (calm.matches) { stage.act('caught'); return handOver($('[data-do=copy]')); }
   stage.act('deliver'); say('smith', 'Throw it here.', 2); const sheetAt = pageOf(faces.check), roll = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'rolling' })), quick = { fill: 'forwards', easing: 'cubic-bezier(.5,0,.3,1)' };
   Object.assign(roll.style, { left: `${sheetAt.x}px`, top: `${sheetAt.y + sheetAt.h - 14}px`, width: `${sheetAt.w}px`, height: '14px' });
   const cut = faces.check.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: `inset(0 0 ${sheetAt.h - 20}px 0)` }], { ...quick, duration: 950 }); await roll.animate([{ top: `${sheetAt.y + sheetAt.h - 14}px`, height: '14px' }, { top: `${sheetAt.y}px`, height: '36px' }], { ...quick, duration: 950 }).finished;
   desk.style.opacity = 0; const size = unit * 2, w = SCROLL[0].length * size, x = sheetAt.x + sheetAt.w / 2 - w / 2; await roll.animate([{ left: `${sheetAt.x}px`, width: `${sheetAt.w}px` }, { left: `${x + size * 2}px`, width: `${w - size * 4}px` }], { ...quick, duration: 340 }).finished;
   await drop(SCROLL, SCROLL_PAINT, 13, 6, size, x, sheetAt.y, () => roll.remove());
-  stage.act('caught'); vanish(cut); handOver(); remember(); desk.style.opacity = ''; await wait(500); say('smith', 'Hm. …Fine.', 1.6); await wait(3600); forge.park(false); say('eye', 'I will count the hits.');
+  stage.act('caught'); vanish(cut); handOver(); remember(); desk.style.opacity = ''; await wait(500); say('smith', 'Hm. …Fine.', 1.6); if (doomed) { await wait(6000); return forge.park(false); } await wait(3600); forge.park(false); say('eye', ticket.cold ? 'It can wait with the others.' : 'I will count the hits.');
 }
 
 // ---------- or crumpled up and binned. It stays in the bin until the next ramble, in case that was a mistake

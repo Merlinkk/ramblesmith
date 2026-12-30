@@ -27,18 +27,23 @@ export function orderBook(dir, { now = Date.now, room = STORIES_A_DAY, nights = 
   const find = id => good(id) && existsSync(file(id)) ? JSON.parse(readFileSync(file(id), 'utf8')) : null;
   const all = () => readdirSync(home).filter(good).map(find).filter(Boolean).sort((a, b) => a.number - b.number);
 
+  // The fire goes out when the day's free AI is used up, and comes back when the allowance does.
+  const ash = join(dir, 'fire.json'), cold = () => { try { const { back } = JSON.parse(readFileSync(ash, 'utf8')); return back > now() ? back : 0; } catch { return 0; } };
+
   const password = taken => { for (;;) { const said = Array.from({ length: 3 }, () => WORDS[randomInt(WORDS.length)]); if (new Set(said).size === 3 && !taken.has(said.join(' '))) return said.join(' '); } };
   { const early = all(), taken = new Set(early.map(o => o.words)); for (const o of early) if (!o.words) { o.words = password(taken); taken.add(o.words); write(o); } } // orders from before tickets had words
   /** The first night with a free place, or null when he's booked solid. */
   function opening(zone) {
     const t = now(), booked = {}; for (const o of all()) if (o.state !== 'stuck') { const day = allowanceDay(o.begins); booked[day] = (booked[day] ?? 0) + 1; }
-    for (let wait = 0, due = morning(t, zone); wait < nights; wait++, due = morning(due + DAY - 2 * HOUR, zone)) { const begins = Math.max(t, due - SHIFT), left = room - (booked[allowanceDay(begins)] ?? 0); if (left > 0) return { begins, due, left, room, wait }; }
+    for (let wait = 0, due = morning(t, zone); wait < nights; wait++, due = morning(due + DAY - 2 * HOUR, zone)) { const begins = Math.max(t, due - SHIFT); if (begins < cold()) continue; const left = room - (booked[allowanceDay(begins)] ?? 0); if (left > 0) return { begins, due, left, room, wait }; }
     return null;
   }
 
   return {
-    dir, find, all, opening, folder: id => openOrder(join(home, id), now),
+    dir, find, all, opening, /** When the heat comes back, or 0 while there's some. */ cold, folder: id => openOrder(join(home, id), now),
     update: (id, more) => write({ ...find(id), ...more }),
+    /** No heat until then. Whatever he should have written by then is ready an hour after it's back. */
+    goOut(back) { writeFileSync(`${ash}.part`, JSON.stringify({ back })); renameSync(`${ash}.part`, ash); for (const o of all()) if (o.state === 'waiting' && o.begins < back) write({ ...o, begins: back, due: Math.max(o.due, back + HOUR) }); },
     /** Takes a ramble in, or returns null when he's booked solid. */
     place(ramble, zone) {
       const free = opening(zone), orders = all(); if (!free) return null; const id = randomBytes(12).toString('base64url');

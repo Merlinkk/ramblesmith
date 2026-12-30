@@ -1,5 +1,5 @@
 // Serves the pages, listens to rambles and takes orders. No recording is ever written down: it goes to Deepgram and is forgotten.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
@@ -8,6 +8,7 @@ import { brotliCompressSync, constants } from 'node:zlib';
 import { words } from '../forge/checks.js';
 import { goodZone } from './orders.js';
 import { reading } from './reading.js';
+import { sharing } from './sharing.js';
 
 const WEB = process.env.WEB_DIR ? resolve(process.env.WEB_DIR) : fileURLToPath(new URL('../web/', import.meta.url)), // the live site sets WEB_DIR to dist, which npm run build makes
   KINDS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml' };
@@ -16,7 +17,9 @@ const EACH = 12, EVERYONE = 60; // recordings an hour for one visitor, and a day
 const GUESSES = 20, GUESSED = 1000; // tries at a ticket's three words: an hour for one visitor, and a day for all of them. There are over 15 million to guess from
 const ORDERS = 3, LONG = 20_000; // orders a day for one visitor, and letters in a ramble (ten minutes of talking is about nine thousand)
 
-export function shop({ hear, orders, shelf, log = console, now = Date.now }) {
+/** `shelf` is the folder of stories that come with the site. `deskKey` opens the page where stories can be taken off the shelf. */
+export function shop({ hear, orders, shelf, deskKey, log = console, now = Date.now }) {
+  const shared = orders && sharing({ orders, ours: shelf, key: deskKey, now });
   const heard = new Map(), placed = new Map(), guesses = new Map(); let day = '', today = 0, tried = 0;
   const takes = req => /\bbr\b/.test(req.headers['accept-encoding'] ?? '');
   const say = (res, status, body) => { let text = JSON.stringify(body); const small = text.length > 2000 && takes(res.req); if (small) text = brotliCompressSync(text, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }); res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', vary: 'accept-encoding', ...(small && { 'content-encoding': 'br' }) }); res.end(text); };
@@ -38,7 +41,7 @@ export function shop({ hear, orders, shelf, log = console, now = Date.now }) {
     const ramble = typeof ask?.ramble === 'string' ? ask.ramble.trim() : '', who = visitor(req); newDay();
     if (words(ramble) < 20) return say(res, 400, { error: 'That’s not enough to hammer. Tell me more.' }); if (ramble.length > LONG) return say(res, 413, { error: 'That’s a novel. I do short ones.' }); if ((placed.get(who) ?? 0) >= ORDERS) return say(res, 429, { error: 'That’s plenty from you. Come back tomorrow.' });
     const made = orders.place(ramble, goodZone(ask.zone)); if (!made) return say(res, 503, { error: 'I’m booked solid. Come back tomorrow.' });
-    placed.set(who, (placed.get(who) ?? 0) + 1); log.info(`order ${made.number}, due ${new Date(made.due).toISOString()}`); say(res, 201, { id: made.id, number: made.number, words: made.words, due: made.due });
+    placed.set(who, (placed.get(who) ?? 0) + 1); log.info(`order ${made.number}, due ${new Date(made.due).toISOString()}`); say(res, 201, { id: made.id, number: made.number, words: made.words, due: made.due, ...(orders.cold() && { cold: orders.cold() }) });
   }
 
   /** Three words in, their story out. The smith reads these errors out loud too. */
@@ -49,31 +52,41 @@ export function shop({ hear, orders, shelf, log = console, now = Date.now }) {
   }
   /** The counter: when a ramble handed in now would be ready, and how many places that night has left. */
   const counter = (res, zone) => { const free = orders.opening(goodZone(zone)); say(res, 200, free ? { left: free.left, room: free.room, due: free.due, tonight: free.wait === 0 } : { left: 0 }); };
-  const onShelf = () => shelf && existsSync(shelf) ? readdirSync(shelf).filter(f => f.endsWith('.json')).map(f => { const { book } = JSON.parse(readFileSync(join(shelf, f), 'utf8')); return { name: f.slice(0, -5), title: book.title, blurb: book.blurb, words: book.words }; }) : [];
+  /** The writer puts their story on the shelf, or takes it back. Knowing the ticket's link is what makes it theirs. */
+  async function share(req, res) {
+    const sent = await body(req, res, 2000); if (!sent) return; let ask; try { ask = JSON.parse(sent); } catch { return say(res, 400, { error: 'I can’t read that.' }); }
+    const done = ask?.back === true ? shared.takeBack(ask.id) : shared.put(ask?.id, ask?.ramble); if (!done) return say(res, 409, { error: 'That one can’t go on the shelf.' }); log.info(ask.back === true ? 'a story was taken off the shelf' : 'a story went on the shelf'); say(res, 200, { share: ask.back === true ? null : { state: done.state, name: done.name } });
+  }
+  /** Where stories that shouldn't be on the shelf are taken off it. */
+  async function desk(req, res) {
+    newDay(); const who = `desk ${visitor(req)}`; if (!shared.opens(req.headers['x-desk-key'])) return may(guesses, who, GUESSES) ? say(res, 403, { error: 'That key doesn’t fit.' }) : say(res, 429, { error: 'Stop guessing. Try again in an hour.' });
+    if (req.method !== 'POST') return say(res, 200, shared.desk()); const sent = await body(req, res, 2000); if (!sent) return; let ask; try { ask = JSON.parse(sent); } catch { return say(res, 400, { error: 'I can’t read that.' }); }
+    return shared.remove(ask?.number, ask?.at) ? say(res, 200, { share: 'no' }) : say(res, 409, { error: 'It changed while you were reading. Load the page again.' });
+  }
 
   function look(res, kind, name, brief) {
-    if (kind === 'orders') { const found = orders.find(name); return found ? say(res, 200, reading(found, orders.folder(name).dir, { ahead: orders.ahead(found), brief })) : say(res, 404, { error: 'No such order.' }); }
-    const file = shelf && /^[a-z0-9-]{1,60}$/.test(name) && join(shelf, `${name}.json`); return file && existsSync(file) ? say(res, 200, JSON.parse(readFileSync(file, 'utf8'))) : say(res, 404, { error: 'It isn’t on the shelf.' });
+    if (kind === 'orders') { const found = orders.find(name); return found ? say(res, 200, reading(found, orders.folder(name).dir, { ahead: orders.ahead(found), brief, cold: orders.cold() })) : say(res, 404, { error: 'No such order.' }); }
+    const found = shared.book(name); return found ? say(res, 200, found) : say(res, 404, { error: 'It isn’t on the shelf.' });
   }
 
   async function page(req, res, path) {
-    const file = /^\/(s|shelf)\/[\w-]+$/.test(path) ? join(WEB, 'story.html') : normalize(join(WEB, path.endsWith('/') ? `${path}index.html` : path)), kind = KINDS[extname(file)]; if (!file.startsWith(WEB.endsWith(sep) ? WEB : WEB + sep) || !kind) return say(res, 404, { error: 'Nothing here.' });
+    const file = /^\/(s|shelf)\/[\w-]+$/.test(path) ? join(WEB, 'story.html') : path === '/desk' ? join(WEB, 'desk.html') : normalize(join(WEB, path.endsWith('/') ? `${path}index.html` : path)), kind = KINDS[extname(file)]; if (!file.startsWith(WEB.endsWith(sep) ? WEB : WEB + sep) || !kind) return say(res, 404, { error: 'Nothing here.' });
     const small = takes(req) && existsSync(`${file}.br`), named = extname(file) === '.woff2' || /-[\w-]{8}\.(js|css)$/.test(file); // files named after their contents never change, so they can be kept
-    try { const found = await readFile(small ? `${file}.br` : file); res.writeHead(200, { 'content-type': kind, vary: 'accept-encoding', ...(small && { 'content-encoding': 'br' }), 'cache-control': named ? 'public, max-age=31536000, immutable' : 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...(path.startsWith('/s/') && { 'x-robots-tag': 'noindex' }) }); res.end(req.method === 'HEAD' ? undefined : found); } catch { say(res, 404, { error: 'Nothing here.' }); }
+    try { const found = await readFile(small ? `${file}.br` : file); res.writeHead(200, { 'content-type': kind, vary: 'accept-encoding', ...(small && { 'content-encoding': 'br' }), 'cache-control': named ? 'public, max-age=31536000, immutable' : 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...((path.startsWith('/s/') || path === '/desk') && { 'x-robots-tag': 'noindex' }) }); res.end(req.method === 'HEAD' ? undefined : found); } catch { say(res, 404, { error: 'Nothing here.' }); }
   }
 
   async function answer(req, res) {
     let path, asked; try { const url = new URL(req.url, 'http://x'); path = decodeURIComponent(url.pathname); asked = url.searchParams; } catch { return say(res, 400, { error: 'Bad address.' }); }
-    if (req.method === 'POST') { if (!ours(req)) return say(res, 403, { error: 'Only from this page.' }); return path === '/api/transcribe' ? transcribe(req, res) : path === '/api/orders' ? order(req, res) : path === '/api/find' ? lost(req, res) : say(res, 404, { error: 'Nothing here.' }); }
-    if (!['GET', 'HEAD'].includes(req.method)) return say(res, 405, { error: 'No.' }); const [, kind, name] = path.match(/^\/api\/(orders|shelf)\/([\w-]+)$/) ?? []; if (kind) return look(res, kind, name, asked.has('brief')); return path === '/api/counter' ? counter(res, asked.get('zone')) : path === '/api/shelf' ? say(res, 200, onShelf()) : page(req, res, path);
+    if (req.method === 'POST') { if (!ours(req)) return say(res, 403, { error: 'Only from this page.' }); return path === '/api/transcribe' ? transcribe(req, res) : path === '/api/orders' ? order(req, res) : path === '/api/find' ? lost(req, res) : path === '/api/share' ? share(req, res) : path === '/api/desk' ? desk(req, res) : say(res, 404, { error: 'Nothing here.' }); }
+    if (!['GET', 'HEAD'].includes(req.method)) return say(res, 405, { error: 'No.' }); const [, kind, name] = path.match(/^\/api\/(orders|shelf)\/([\w-]+)$/) ?? []; if (kind) return look(res, kind, name, asked.has('brief')); return path === '/api/counter' ? counter(res, asked.get('zone')) : path === '/api/shelf' ? say(res, 200, shared.list()) : path === '/api/desk' ? desk(req, res) : page(req, res, path);
   }
   return createServer((req, res) => { Promise.resolve(answer(req, res)).catch(e => { log.error(e.message); if (!res.headersSent) say(res, 500, { error: 'Something broke.' }); }); });
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const { brain, DATA, listener, SHELF } = await import('./wiring.js'), { orderBook } = await import('./orders.js'), { shift } = await import('./shift.js'), { HOST = '127.0.0.1', PORT = 4780, SHIFT } = process.env, orders = orderBook(DATA), hear = await listener();
+  const { brain, DATA, deskKey, listener, SHELF } = await import('./wiring.js'), { orderBook } = await import('./orders.js'), { shift } = await import('./shift.js'), { HOST = '127.0.0.1', PORT = 4780, SHIFT } = process.env, orders = orderBook(DATA), hear = await listener();
   if (!hear) console.error('No ears: set DEEPGRAM_KEY, or DEEPGRAM_URL on a Sprite. People can still type.');
-  shop({ hear, orders, shelf: SHELF }).listen(+PORT, HOST, () => console.log(`He's listening at http://${HOST === '127.0.0.1' ? 'localhost' : HOST}:${PORT}`));
+  shop({ hear, orders, shelf: SHELF, deskKey: await deskKey() }).listen(+PORT, HOST, () => console.log(`He's listening at http://${HOST === '127.0.0.1' ? 'localhost' : HOST}:${PORT}`));
   // On a laptop the server works the night shift itself. A Sprite sleeps between visitors, so there an automation does it, with SHIFT=off here.
   if (SHIFT !== 'off') { const ask = await brain(), look = async () => { if (orders.waiting().length) await shift({ orders, ask }).catch(e => console.error(e.message)); setTimeout(look, 60_000); }; look(); }
 }

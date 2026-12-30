@@ -33,10 +33,10 @@ done
 
 # Our own keys go along as a backup, for when a connector fails. They land in a file only the Sprite's user can read, outside the site's folder, and never in GitHub.
 KEYS=/home/sprite/keys.env
-if [ -s keys/google_key.txt ] || [ -s keys/deepgram_key.txt ]; then
-  { for pair in GEMINI_KEY:google_key DEEPGRAM_KEY:deepgram_key; do file="keys/${pair#*:}.txt"; [ -s "$file" ] && printf '%s=%s\n' "${pair%%:*}" "$(tr -d '\r\n' < "$file")"; done; } | "$FLY" sprites exec -s "$SPRITE" --stdin -- sh -c "umask 077; cat > $KEYS"
-  echo "Backup keys are in place."
-fi
+# This one is ours alone: it opens the desk, where a story can be taken off the shelf. The whole link lands in keys/desk_link.txt.
+[ -s keys/desk_key.txt ] || { mkdir -p keys; node -e "console.log(require('node:crypto').randomBytes(24).toString('base64url'))" > keys/desk_key.txt; }
+{ for pair in GEMINI_KEY:google_key DEEPGRAM_KEY:deepgram_key DESK_KEY:desk_key; do file="keys/${pair#*:}.txt"; [ -s "$file" ] && printf '%s=%s\n' "${pair%%:*}" "$(tr -d '\r\n' < "$file")"; done; } | "$FLY" sprites exec -s "$SPRITE" --stdin -- sh -c "umask 077; cat > $KEYS"
+echo "Keys are in place."
 
 echo "Switching over..."
 "$FLY" sprites exec -s "$SPRITE" -- sh -c "rm -rf $APP.old; [ ! -d $APP ] || mv $APP $APP.old; mv $APP.new $APP"
@@ -45,3 +45,6 @@ echo "Switching over..."
 "$FLY" sprites automations create -s "$SPRITE" night-shift --cron '7,37 * * * *' --timeout 3h --after sleep_if_woken --exec -- env "DATA_DIR=$DATA" "KEYS_FILE=$KEYS" "GEMINI_URL=$GEMINI" "OPENROUTER_URL=$OPENROUTER" node "$APP/server/shift.js"
 echo "Done. Only people signed in to your Fly.io account can open it until you make it public:"
 "$FLY" sprites info -s "$SPRITE" | grep -E 'URL|Auth'
+SITE="$("$FLY" sprites info -s "$SPRITE" | grep -oE 'https://[^ ]+\.sprites\.app' | head -1)"
+printf '%s/desk#%s\n' "$SITE" "$(tr -d '\r\n' < keys/desk_key.txt)" > keys/desk_link.txt
+echo "Your desk, for taking stories off the shelf: open the link in keys/desk_link.txt"

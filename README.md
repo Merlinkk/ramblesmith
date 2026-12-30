@@ -46,13 +46,15 @@ This is from his log for *The Damson Pot*, which is on the shelf in the app. It 
 
 If the Sprite restarts halfway, he carries on from the last finished step.
 
+Your story is private unless you say otherwise. If you like it, you can put it on his shelf for anyone to read, with or without your ramble, and take it down whenever you like.
+
 ## Is he really working?
 
 The work is real. The slacking is a joke.
 
 - **Real:** the times, word counts, plans, guesses and verdicts on the tape. They come from a log that's written as each step finishes.
 - **Joke:** the speech bubbles. A model writes them once the story's done, and each one has to belong to something in the log.
-- **Also a joke:** the tea, the naps and the shaken fists. He has 25 of these.
+- **Also a joke:** the tea, the naps and the shaken fists. He has 27 of these.
 
 <div align="center">
 <img src="docs/moves.gif" width="840" alt="Eight of his moves side by side: hammering, drinking tea, dozing off, shaking his fist, listening, crying over a book, napping with a book on his face, and wiping off sweat">
@@ -71,7 +73,7 @@ Connectors keep the API keys at Fly.io, so the app calls an address on the Sprit
 
 One thing I learned the hard way: the connector hangs up if nothing arrives for about two minutes, and a big model can think for longer than that before it writes a word. Asking for the answer as a stream, with the thinking included, keeps the line open.
 
-It all runs on free model allowances, so he takes five stories a night. After that he's booked into the next one.
+It all runs on free model allowances, so he takes six stories a night. After that he's booked into the next one. If the allowance still runs out, the forge blows up, the fire goes out, and the Foreman tells you when the heat comes back. Your ramble waits safely in the pile.
 
 ## Run it yourself
 
@@ -89,12 +91,12 @@ Then open http://localhost:4780. To let him hear and write, put a Deepgram key i
 | `npm run night -- --now` | Writes every waiting order right away. |
 | `npm run forge -- samples/ferry.txt` | Turns a text file into a story, without the site. |
 | `./setup-fly.sh` | Installs Fly.io's tool and signs you in. |
-| `./deploy.sh` | Builds it, tests it on your Sprite, and switches it on. |
+| `./deploy.sh` | Builds it, tests it on your Sprite, and switches it on. It also leaves a private link in `keys/desk_link.txt`, for taking a story off the shelf. |
 
 ## Where things are
 
 - `forge/`: the agent. `night.js` is the whole night from top to bottom, and `prompts.js` is everything he and the Foreman are told.
-- `server/`: the site, the order book and the night shift.
+- `server/`: the site, the order book, the night shift and the shelf.
 - `web/`: the pages. The workshop is drawn square by square in code, without a framework.
 - `shelf/`: the stories anyone can read. *Under-Tens Go Free* was a trial run where Claude played both parts, and its page says so.
 - `samples/`: rambles to test with.

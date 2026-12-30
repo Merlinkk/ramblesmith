@@ -3,6 +3,7 @@ import { cover, TALL, WIDE } from './cover.js';
 import { glide } from './glide.js';
 import { openLibrary, shelfOf } from './library.js';
 import { logo, ticket as stub } from './nav.js';
+import { shareBox } from './share.js';
 import { tape } from './tape.js';
 import { morningOf as ready, remind } from './tickets.js';
 import { clamp } from './pixels.js';
@@ -31,7 +32,7 @@ const begin = () => { if (!stage) forge.open(() => {}, top.draw); };
 
 // ---------- waiting
 const LOOK = {
-  waiting: o => o.begins > Date.now() + 90_000 ? ['In the pile.', `${o.ahead ? `${o.ahead} before you. ` : ''}He starts around ${o.begins - Date.now() > 20 * 3_600_000 ? `${new Date(o.begins).toLocaleDateString('en-US', { weekday: 'long' })}, ` : ''}${hour(o.begins)}.`, 'wait'] : o.ahead ? ['In the pile.', `${o.ahead} before you. He’s getting there.`, 'wait'] : ['You’re next.', 'Any minute now. He’s putting it off.', 'wait'],
+  waiting: o => o.cold && o.begins < o.cold + 60_000 ? ['The fire’s out.', `Yours is safe in the pile. The free AI he runs on is used up for today, and it’s back around ${hour(o.cold)}.`, 'cold'] : o.begins > Date.now() + 90_000 ? ['In the pile.', `${o.ahead ? `${o.ahead} before you. ` : ''}He starts around ${o.begins - Date.now() > 20 * 3_600_000 ? `${new Date(o.begins).toLocaleDateString('en-US', { weekday: 'long' })}, ` : ''}${hour(o.begins)}.`, 'wait'] : o.ahead ? ['In the pile.', `${o.ahead} before you. He’s getting there.`, 'wait'] : ['You’re next.', 'Any minute now. He’s putting it off.', 'wait'],
   working: () => ['He’s on it.', 'Close this if you like. It’ll keep.', 'work'],
   stuck: () => ['Dropped it.', 'Something went wrong three times in a row, so this one won’t be finished. Your ramble is still here, and he’s sorry.', 'wait'],
 };
@@ -43,8 +44,8 @@ function remark(o) {
   if (first) setTimeout(() => say('eye', o.state === 'waiting' ? 'He has not started.' : o.state === 'stuck' ? 'I saw everything.' : 'I am watching him.', 3), 1600); else if (REMARKS[now]) { forge.eyes.alert(3.5); setTimeout(() => say('eye', REMARKS[now], 3), 900); }
 }
 function waiting(o) {
-  remark(o);
-  const [title, line, doing] = LOOK[o.state](o); $('.wait').hidden = false; $('.wait h1').textContent = title; $('.wait .lead').textContent = line; $('.number').textContent = o.number; $('.due').textContent = ready(o.due); $('.wait .keep').hidden = !o.words || o.state === 'stuck'; for (const el of document.querySelectorAll('.three')) el.textContent = o.words ?? ''; document.title = `${title} | Ramblesmith`; act(doing);
+  if (!o.cold) remark(o); forge.chill(o.cold ?? 0);
+  const [title, line, look] = LOOK[o.state](o), doing = o.cold && look === 'wait' ? 'cold' : look; $('.wait').hidden = false; $('.wait h1').textContent = title; $('.wait .lead').textContent = line; $('.number').textContent = o.number; $('.due').textContent = ready(o.due); $('.wait .keep').hidden = !o.words || o.state === 'stuck'; for (const el of document.querySelectorAll('.three')) el.textContent = o.words ?? ''; document.title = `${title} | Ramblesmith`; act(doing);
   $('.progress').replaceChildren(...o.progress.map(p => { const li = make('li'); li.append(make('time', hour(p.at)), make('span', p.say)); return li; }));
   $('.latest').textContent = o.state === 'working' ? o.progress.at(-1)?.say ?? '' : ''; $('.sofar').hidden = !o.progress.length;
 }
@@ -78,7 +79,7 @@ function follow(which) {
   const read = () => { try { return JSON.parse(localStorage.getItem('read')) ?? []; } catch { return []; } }, done = () => { uncover(); try { if (!read().includes(which)) localStorage.setItem('read', JSON.stringify([which, ...read()].slice(0, 60))); } catch {} };
   if (read().includes(which)) return; $('.night').classList.add('covered'); const all = [...document.querySelectorAll('.pages > p')], seen = new Set(), watch = new IntersectionObserver(list => { if (glide.away) return; for (const e of list) if (e.isIntersecting) seen.add(e.target); if (seen.size >= all.length * .7) { watch.disconnect(); done(); } }); for (const p of all) watch.observe(p);
 }
-function reading({ number, placed, due, words, note, book: b }) {
+function reading({ number, placed, due, words, note, share, book: b }) {
   for (const el of document.querySelectorAll('.three')) el.textContent = words ?? ''; $('.end .keep').hidden = !words;
   const you = shelf ? 'they' : 'you', your = shelf ? 'their' : 'your', long = Math.max(...b.title.split(/\s+/).map(w => w.length)), first = b.night[0], end = b.night.findLast(e => e.type === 'finished') ?? b.night.at(-1);
   $('.wait').hidden = $('.sofar').hidden = true; $('.book').hidden = false; document.body.classList.add('reading'); document.title = `${b.title} | Ramblesmith`; act('morning');
@@ -93,6 +94,8 @@ function reading({ number, placed, due, words, note, book: b }) {
   const minutes = first && end ? Math.max(1, Math.round((end.at - first.at) / 60_000)) : 0, lines = Map.groupBy(b.tape?.bubbles ?? [], x => x.event); $('.took').textContent = note ?? (minutes ? `It took him ${minutes < 120 ? `${minutes} minute${minutes > 1 ? 's' : ''}` : `${Math.round(minutes / 60)} hours`}. He’ll tell you it took all night.` : '');
   $('.night ol').replaceChildren(...b.night.map(e => { const li = make('li', '', `by-${e.who}`), box = make('div'); const told = make('p'); told.append(make('span', curly(e.say ?? ''))); if (!['woke', 'listened', 'drafted', 'slept'].includes(e.type)) told.firstChild.dataset.spoils = ''; box.append(told, ...(e.model ? [make('small', e.model.split('/').pop())] : []), ...(lines.get(e.n) ?? []).map(x => { const q = make('q', '', x.who === 'foreman' ? 'eye' : ''), said = make('span', curly(x.line)); if (x.spoils) said.dataset.spoils = ''; q.append(said); return q; })); li.append(make('time', hour(e.at)), box); return li; }));
   film = tape($('.cctv'), { book: shelf ? { ...b, night: b.night.map(e => ({ ...e, safe: e.safe?.replace('your ramble', 'the ramble') })) } : b, due, told: (what, s) => remarks(what, s, b) }); company(); follow(name); ribbon(); land();
+  // On the shelf, their ramble only shows if they said it could.
+  $('.said').hidden = !b.ramble; $('.made button').hidden = $('.made span').hidden = !b.ideas.length; if (!shelf) shareBox($('.shelved'), name, share, say);
   $('.said summary').textContent = shelf ? 'What they actually said' : 'What you actually said'; $('.said p').textContent = b.ramble; setTimeout(() => say('smith', shelf ? 'Go on. That one’s finished.' : 'Here. Read it quietly.', 6), 700); setTimeout(() => say('eye', b.passed ? 'It is acceptable.' : 'I did not approve this.', 3), 5200);
 }
 function lost(title, line) { $('.wait').hidden = false; $('.wait .ticket').hidden = true; $('.wait h1').textContent = title; $('.wait .lead').textContent = line; act('wait'); begin(); }
