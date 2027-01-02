@@ -11,19 +11,37 @@ function card(o) {
 }
 async function open() {
   $('#stats').hidden = true;
+  $('#moderation').hidden = true;
   let all; try { all = await ask(); } catch (e) { $('#list').replaceChildren(); $('form').hidden = false; $('#how').textContent = e.status === 403 && !held ? 'Type the key, or open the link with the key in it.' : e.message; return; }
   key.set(held); $('form').hidden = true; $('#how').textContent = all.length ? `${all.length} ${all.length === 1 ? 'story' : 'stories'} from visitors on his shelf.` : 'Visitors haven’t put anything on his shelf yet.'; $('#list').replaceChildren(...all.map(card));
+  $('#moderation').hidden = false;
   dashboard();
 }
 const label = (tag, textContent) => make(tag, { textContent });
-function chart(rows, hourly) {
-  const max = Math.max(1, ...rows.map(r => r.views));
-  return make('div', { className: 'bars' }, ...rows.map(({at, views}) => {
-    const stamp = new Date(at).toISOString(), tick = hourly ? stamp.slice(11,13) : stamp.slice(8,10);
-    const bar = make('i', {});
-    bar.style.height = `${80 * views / max}px`;
-    return make('div', { title: `${stamp.slice(0,13)} UTC · ${views} views` }, label('b', views || '·'), bar, label('small', tick));
-  }));
+const block = (className, ...items) => make('div', {className}, ...items);
+const count = (n, unit) => `${n.toLocaleString()} ${unit}${n === 1 ? '' : 's'}`;
+const duration = s => s < 60 ? `${s}s` : `${Math.floor(s/60)}m ${s%60}s`;
+const stamp = at => new Date(at).toLocaleString('en-GB', {timeZone:'UTC',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function traffic(data) {
+  const plot = block('desk-plot'), summary = label('p','');
+  const tabs = ['14 days','24 hours'].map((text,i) => make('button',{textContent:text, onclick:()=>draw(i)}));
+  function draw(hourly) {
+    tabs.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===hourly)));
+    const rows = hourly ? data.hourly : data.daily;
+    const max = Math.max(...rows.map(r=>r.views));
+    summary.textContent = `${count(rows.reduce((n,r)=>n+r.views,0),'page view')} · ${hourly?'By hour':'By day'} in UTC`;
+    plot.replaceChildren(...rows.map(({at,views},i)=>{
+      const date = stamp(at), tick = hourly ? date.slice(-5,-3) : date.split(' ')[0];
+      const title = `${date} UTC · ${count(views,'view')}`;
+      const bar = block('desk-fill');
+      bar.style.height = `${views ? Math.max(4,100*views/max) : 0}%`;
+      return make('div',{title, ariaLabel:title},label('b',views || ''),block('desk-track',bar),
+        label('small',hourly && i%3 ? '' : tick));
+    }));
+    if (!max) plot.replaceChildren(label('p','No page views in this period.'));
+  }
+  draw(0);
+  return block('desk-panel',block('desk-head',label('h2','Traffic'),block('desk-tabs',...tabs)),summary,plot);
 }
 async function dashboard() {
   const panel = $('#stats');
@@ -34,29 +52,47 @@ async function dashboard() {
     if (!response.ok) throw Error();
     const data = await response.json();
     const total = name => data.totals.find(row => row.event === name) ?? {n:0, browsers:0, amount:0};
-    const cards = data.periods.map(({visitors, views}, i) => make('div', {},
-      label('small', ['Today','7 days','90 days'][i]), label('strong', visitors), label('span', `${views} views`)));
-    const table = rows => make('div', { className: 'scroll' }, make('table', {}, ...rows.map((row,i) =>
-      make('tr', {}, ...row.map(value => label(i ? 'td' : 'th', value))))));
-    const steps = { record:'Recording started', transcribed:'Transcribed', submitted:'Order placed', opened:'Story opened', read30:'Story visible 30s' };
+    const cards = data.periods.map(({visitors,views},i)=>block('desk-panel',
+      label('small',['Today','Last 7 days','Last 90 days'][i]),label('strong',visitors.toLocaleString()),
+      label('span',`${visitors===1?'visitor':'visitors'} · ${count(views,'view')}`)));
+    const table = rows => block('desk-table',make('table',{},...rows.map((row,i)=>
+      make('tr',{},...row.map(value=>label(i?'td':'th',value))))));
+    const steps = {record:'Started recording',transcribed:'Audio transcribed',submitted:'Submitted an order',opened:'Opened a story',read30:'Kept story open for 30s'};
+    const pages = {home:'Visited homepage',ticket:'Visited ticket page',shelf:'Visited public story'};
+    function describe({event,value}) {
+      if (pages[event]) return pages[event] + (value ? ' · first visit' : '');
+      if (event==='visible') return `Page visible for ${duration(value)}`;
+      if (event==='transcribed') return `Transcribed ${duration(value)} of audio`;
+      if (event==='server start') return 'Server started';
+      return steps[event] || `${event} · HTTP ${value}`;
+    }
+    const feed = block('desk-feed');
+    const filter = make('select',{ariaLabel:'Filter activity'},...['All activity','Visitor activity','Service events'].map(text=>label('option',text)));
+    function showFeed() {
+      const rows = data.recent.filter(r=>!filter.selectedIndex || (filter.selectedIndex===2)===['server start','HTTP error','transcription rejected'].includes(r.event));
+      feed.replaceChildren(rows.length ? table([['Time (UTC)','What happened','Visitor ID','Device & browser','Source'],...rows.map(r=>[
+        stamp(r.at),describe(r),r.visitor || '—',[r.device,r.browser].filter(Boolean).join(' · ') || '—',r.ref || '—'])]) : label('p','No recent activity in this category.'));
+    }
+    filter.onchange = showFeed;
+    showFeed();
+    const stat = (name,value)=>block('desk-stat',label('span',name),label('b',value));
     panel.replaceChildren(
-      make('button', {className:'quiet', textContent:'Refresh', onclick:dashboard}),
-      label('h2','Visitors'), make('div', {className:'metrics'}, ...cards),
-      label('p',`Since tracking began: ${data.lifetime.views} views · ${data.lifetime.cookies} visitor cookies issued.`),
-      label('p',`${data.returning} browsers visited on multiple UTC days. Counts use a 90-day cookie. All times UTC.`),
-      label('h2','Page views · 14 days'), chart(data.daily,false),
-      label('h2','Page views · 24 hours'), chart(data.hourly,true),
-      label('h2','From recording to reading · 90 days'),
-      table([['Stage','Browsers','Events'], ...Object.entries(steps).map(([event,title]) => [title,total(event).browsers,total(event).n])]),
-      label('p',`Stages count independently, including public stories. ${data.completed} of ${data.orders} saved orders completed across all time.`),
-      label('h2','Service · 90 days'),
-      label('p',`${total('server start').n} server starts · ${total('HTTP error').n} HTTP 5xx responses · ${total('transcription rejected').n} unsuccessful transcription requests`),
-      label('p',`${(total('transcribed').amount / 60).toFixed(1)} minutes transcribed · ${Math.round(total('visible').amount / 60)} minutes of visible page time reported`),
-      label('h2','Latest activity'),
-      table([['UTC','Browser ID','Activity','Device','Source'], ...data.recent.map(r=>[
-        new Date(r.at).toISOString().slice(5,19).replace('T',' '), r.visitor || '—',
-        `${steps[r.event] || r.event}${r.value ? ['home','ticket','shelf'].includes(r.event) ? ' · new' : ' · '+r.value+(['visible','transcribed'].includes(r.event)?'s':'') : ''}`,
-        `${r.device} ${r.browser}`, r.ref || '—'])]));
+      block('desk-head',label('h2','Unique visitors'),block('desk-tools',label('small',`Updated ${stamp(Date.now())} UTC`),make('button',{textContent:'↻ Refresh',onclick:dashboard}))),
+      block('desk-metrics',...cards),
+      label('p',`Each browser counts once per period. ${count(data.returning,'browser')} returned on another day in the last 90 days.`),
+      traffic(data),
+      block('desk-pair',
+        block('desk-panel',label('h2','Story activity'),label('p','Last 90 days · Includes public stories'),
+          table([['Action','Visitors','Times'],...Object.entries(steps).map(([event,title])=>[title,total(event).browsers,total(event).n])]),
+          label('p',`All time: ${data.completed} of ${data.orders} saved orders completed.`)),
+        block('desk-panel',label('h2','Service activity'),label('p','Last 90 days · Recorded by the app'),
+          stat('Server starts',total('server start').n),stat('Server errors (5xx)',total('HTTP error').n),
+          stat('Unsuccessful transcription requests',total('transcription rejected').n),
+          stat('Audio transcribed',duration(total('transcribed').amount)),stat('Reported time on site',duration(total('visible').amount)),
+          label('p','Server starts include deployments. Outages are not measured here.'))),
+      block('desk-panel',block('desk-head',label('h2','Latest activity'),filter),
+        label('p','Up to 100 events, newest first. Matching IDs indicate the same browser.'),feed),
+      label('p',`Since tracking began: ${count(data.lifetime.views,'page view')} · ${count(data.lifetime.cookies,'visitor cookie')} issued. Cookies expire after 90 days.`));
   } catch { panel.textContent = 'Analytics unavailable. Reload to try again.'; }
 }
 $('form').addEventListener('submit', e => { e.preventDefault(); held = $('input').value.trim(); open(); }); open();

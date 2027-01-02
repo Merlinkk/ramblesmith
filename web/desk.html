@@ -12,10 +12,12 @@
 </head>
 <body class="desk-page">
   <main class="frame">
-    <h1>The desk</h1>
+    <div class="desk-brand">Ramblesmith / Private desk</div>
+    <h1>Site overview</h1>
+    <section id="stats" hidden aria-label="Visitor analytics"></section>
+    <h2 id="moderation" hidden>Public shelf</h2>
     <p id="how" role="status">Looking…</p>
     <form hidden><label>Key<input type="password" autocomplete="current-password"></label><button type="submit" class="main">Open</button></form>
-    <section id="stats" hidden aria-label="Visitor analytics"></section>
     <div id="list"></div>
   </main>
   <script type="module" src="/js/desk.js"></script>

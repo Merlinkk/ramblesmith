@@ -9,7 +9,7 @@ import { orderBook } from '../server/orders.js';
 
 test('private desk counts visits, excludes secrets, honors opt-out and expires old visits', async t => {
   const dir = mkdtempSync(join(tmpdir(), 'visits-'));
-  let time = Date.UTC(2027, 0, 1);
+  let time = Date.UTC(2027, 0, 1, 14, 23, 17);
   const stats = analytics(join(dir,'analytics.sqlite'), () => time);
   const server = shop({ stats, orders: orderBook(dir), shelf: dir, deskKey: 'test-key' });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -27,6 +27,7 @@ test('private desk counts visits, excludes secrets, honors opt-out and expires o
   assert.equal(report.returning,1);
   assert.deepEqual(report.lifetime,{views:2,cookies:1});
   assert.equal(report.daily.at(-1).views,1);
+  assert.equal(report.hourly.at(-1).views,1);
   assert.equal(report.recent[0].event,'opened');
   assert.ok(report.recent.some(r=>r.ref==='github.com'));
   assert.ok(!JSON.stringify(report).includes('private-text'));

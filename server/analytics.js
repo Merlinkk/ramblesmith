@@ -77,7 +77,7 @@ export function analytics(path, now = Date.now) {
       GROUP BY visitor HAVING count(distinct at / 86400000)>1)`)[0].n;
     const series = (unit, n) => {
       const end = Math.floor(time / unit);
-      const rows = query(`SELECT at / ? bucket,count(*) n FROM events WHERE event IN (${views}) AND at>=? GROUP BY bucket`, unit, (end-n+1)*unit);
+      const rows = query(`SELECT CAST(at / ? AS INTEGER) bucket,count(*) n FROM events WHERE event IN (${views}) AND at>=? GROUP BY bucket`, unit, (end-n+1)*unit);
       return Array.from({length:n}, (_,i) => {
         const bucket = end-n+1+i;
         return { at: bucket*unit, views: rows.find(r=>r.bucket===bucket)?.n ?? 0 };

@@ -59,17 +59,58 @@
 .desk-page form { display:flex; align-items:flex-end; gap:12px; margin-top:26px; } .desk-page label { flex:1; } .desk-page input { display:block; width:100%; height:52px; margin-top:8px; padding:0 16px; border:1px solid #ffffff33; border-radius:12px; background:#0b0f1c; color:var(--ink); font:inherit; }
 .desk-page article { margin-top:26px; padding:28px 32px; background:var(--paper); color:#33190f; } .desk-page h3 { margin:0 0 8px; color:var(--brown); font:400 31.579px/1.1 var(--pixel); } .desk-page .blurb { text-align:left; font-family:Georgia,serif; font-size:19px; } .desk-page .meta { text-align:left; } .desk-page details { margin-top:16px; } .desk-page summary { width:fit-content; color:#a83c18; font-weight:500; cursor:pointer; }
 .desk-page .text { max-height:60vh; margin-top:12px; padding:4px 18px; overflow:auto; background:#fffaf0; font:400 17px/1.6 Georgia,serif; white-space:pre-wrap; } .desk-page .text p { margin:1em 0; } .desk-page .row { justify-content:flex-start; margin-top:22px; } .desk-page article .main { display:grid; place-items:center; background:#a83c18; color:var(--paper); text-decoration:none; } .desk-page article .main:hover { background:#d4501c; } .desk-page article .quiet { color:#8a5a3a; } .desk-page .oops:not(:empty) { margin-top:12px; color:#a83c18; }
-#stats { margin:32px 0; text-align:left; font:15px/1.5 system-ui,sans-serif; }
-#stats h2 { margin:28px 0 12px; font:normal 26px var(--pixel); }
-#stats button { float:right; }
-#stats p { margin:12px 0; color:#cec9c0; text-align:left; font:inherit; }
-#stats .metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-#stats .metrics div { padding:12px; background:#ffffff0e; border:1px solid #ffffff22; border-radius:10px; }
-#stats strong { display:block; color:#ffc481; font:38px var(--pixel); }
-#stats .bars { display:flex; gap:4px; align-items:end; overflow:auto; }
-#stats .bars div { flex:1; min-width:18px; text-align:center; font:12px monospace; }
-#stats .bars i { display:block; margin:5px 0; background:#ed9252; border-radius:3px 3px 0 0; }
-#stats .scroll { overflow:auto; max-height:380px; }
-#stats table { width:100%; white-space:nowrap; border-collapse:collapse; font-size:14px; }
-#stats td,#stats th { padding:9px 8px; border-bottom:1px solid #ffffff20; }
-#stats th { position:sticky; top:0; background:#1c1b24; color:#ffc481; }
+.desk-page { background:#0b0c10; }
+.desk-page main.frame { max-width:1080px; padding-top:36px; }
+.desk-brand { color:#ffb274; letter-spacing:.12em; font:500 13px Geist,sans-serif; text-transform:uppercase; margin-bottom:8px; }
+#stats { display:grid; gap:16px; grid-template-columns:minmax(0,1fr); margin:26px 0; text-align:left; color:#f4f2ef; font:15px/1.5 Geist,Arial,sans-serif; font-variant-numeric:tabular-nums; }
+#stats[hidden] { display:none; }
+#stats h2 { margin:0; font:500 21px/1.3 Geist,sans-serif; letter-spacing:-.025em; color:#fff; }
+#stats button,#stats select { border:1px solid #414149; background:#202128; border-radius:8px; color:#eee; font:500 14px Geist,sans-serif; cursor:pointer; padding:9px 14px; }
+#stats button:hover,#stats select:hover { border-color:#ffc481; }
+#stats button[aria-pressed=true] { background:#ffb274; color:#281403; border-color:#ffb274; }
+#stats p,#stats small { color:#afb3c1; font:400 14px/1.5 Geist,sans-serif; text-align:left; margin:0; }
+#stats .desk-panel { display:grid; align-content:start; grid-template-columns:minmax(0,1fr); gap:12px; background:#15161c; border:1px solid #2b2d36; border-radius:16px; padding:22px; min-width:0; }
+.desk-head,.desk-tools,.desk-tabs,.desk-stat { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.desk-tabs { gap:6px; }
+.desk-metrics,.desk-pair { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.desk-pair { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#stats .desk-metrics .desk-panel { gap:5px; }
+#stats .desk-metrics small { font-size:16px; color:#eee; }
+#stats strong { color:#ffb274; font:46px/1.1 var(--pixel); overflow-wrap:anywhere; }
+.desk-plot { display:flex; gap:6px; align-items:end; min-height:148px; }
+.desk-plot>div { flex:1; min-width:0; text-align:center; font-size:13px; }
+#stats .desk-plot small { display:block; min-height:20px; font-size:12px; text-align:center; }
+.desk-track { display:flex; align-items:end; margin:6px auto; height:100px; max-width:44px; border-radius:5px; background:#202129; }
+.desk-fill { width:100%; border-radius:5px; background:linear-gradient(#ffc48c,#ed854a); }
+.desk-plot>div:hover .desk-track { outline:1px solid #ffc481; }
+.desk-table { overflow:auto; max-height:420px; }
+#stats table { width:100%; border-spacing:0; font-size:14px; }
+#stats td,#stats th,.desk-stat { padding:11px 8px; border-bottom:1px solid #2b2d36; }
+#stats th { position:sticky; top:0; background:#202129; color:#c6c9d4; font-weight:500; }
+#stats tr:hover td { background:#ffffff06; }
+.desk-pair td:not(:first-child),.desk-pair th:not(:first-child) { text-align:right; }
+.desk-stat { font-size:14px; }
+.desk-stat b { color:#ffc481; }
+.desk-feed td { white-space:nowrap; }
+.desk-feed td:nth-child(3) { color:#ffc481; font-family:monospace; }
+@media(max-width:820px) {
+  .desk-pair { grid-template-columns:minmax(0,1fr); }
+  .desk-metrics,.desk-pair { gap:8px; }
+  #stats .desk-panel { padding:14px; }
+  .desk-plot { gap:3px; }
+  .desk-feed tr { display:flex; flex-wrap:wrap; padding:12px 0; gap:5px 12px; border-bottom:1px solid #31323a; }
+  .desk-feed tr:first-child { display:none; }
+  #stats .desk-feed td { padding:0; border:0; font-size:13px; color:#bcbfc9; white-space:normal; }
+  #stats .desk-feed td:nth-child(2) { order:-1; width:100%; font-size:16px; color:#fff; }
+  .desk-feed td:nth-child(3)::before { content:"ID: "; }
+}
+@media(max-width:540px) {
+  .desk-page main.frame { padding-top:22px; }
+  #stats .desk-metrics .desk-panel { padding:10px 8px; border-radius:10px; }
+  #stats .desk-metrics small,.desk-metrics span { font-size:12px; }
+  #stats strong { font-size:34px; }
+  #stats td,#stats th { padding:10px 4px; font-size:13px; }
+  .desk-tools { width:100%; }
+  #stats .desk-tools small { font-size:12px; }
+  .desk-plot>div { font-size:10px; }
+}
