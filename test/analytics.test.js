@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { analytics } from '../server/analytics.js';
+import { shop } from '../server/server.js';
+import { orderBook } from '../server/orders.js';
+
+test('private desk counts visits, excludes secrets, honors opt-out and expires old visits', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'visits-'));
+  let time = Date.UTC(2027, 0, 1);
+  const stats = analytics(join(dir,'analytics.sqlite'), () => time);
+  const server = shop({ stats, orders: orderBook(dir), shelf: dir, deskKey: 'test-key' });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => { server.close(); stats.close(); rmSync(dir,{recursive:true,force:true}); });
+  const get = (path, headers = {}, opts = {}) => fetch(`http://127.0.0.1:${server.address().port}${path}`, { headers, ...opts });
+  assert.equal((await get('/api/desk/stats')).status,403);
+  const first = await get('/', {referer:'https://github.com/private-text'});
+  const cookie = first.headers.get('set-cookie').split(';')[0];
+  assert.equal((await get('/', {dnt:'1'})).headers.get('set-cookie'),null);
+  time += 86400000;
+  await get('/s/private-text', {cookie});
+  for (const event of ['opened','private-text']) await get('/api/activity',{cookie},{method:'POST',body:JSON.stringify({event})});
+  const report = await (await get('/api/desk/stats',{'x-desk-key':'test-key'})).json();
+  assert.deepEqual(report.periods[1],{views:2,visitors:1});
+  assert.equal(report.returning,1);
+  assert.deepEqual(report.lifetime,{views:2,cookies:1});
+  assert.equal(report.daily.at(-1).views,1);
+  assert.equal(report.recent[0].event,'opened');
+  assert.ok(report.recent.some(r=>r.ref==='github.com'));
+  assert.ok(!JSON.stringify(report).includes('private-text'));
+  time += 91 * 86400000;
+  await get('/');
+  assert.equal(stats.report().recent.length,1);
+});

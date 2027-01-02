@@ -79,7 +79,9 @@ function follow(which) {
   const read = () => { try { return JSON.parse(localStorage.getItem('read')) ?? []; } catch { return []; } }, done = () => { uncover(); try { if (!read().includes(which)) localStorage.setItem('read', JSON.stringify([which, ...read()].slice(0, 60))); } catch {} };
   if (read().includes(which)) return; $('.night').classList.add('covered'); const all = [...document.querySelectorAll('.pages > p')], seen = new Set(), watch = new IntersectionObserver(list => { if (glide.away) return; for (const e of list) if (e.isIntersecting) seen.add(e.target); if (seen.size >= all.length * .7) { watch.disconnect(); done(); } }); for (const p of all) watch.observe(p);
 }
+import { bookOpened } from './activity.js';
 function reading({ number, placed, due, words, note, share, book: b }) {
+  bookOpened();
   for (const el of document.querySelectorAll('.three')) el.textContent = words ?? ''; $('.end .keep').hidden = !words;
   const you = shelf ? 'they' : 'you', your = shelf ? 'their' : 'your', long = Math.max(...b.title.split(/\s+/).map(w => w.length)), first = b.night[0], end = b.night.findLast(e => e.type === 'finished') ?? b.night.at(-1);
   $('.wait').hidden = $('.sofar').hidden = true; $('.book').hidden = false; document.body.classList.add('reading'); document.title = `${b.title} | Ramblesmith`; act('morning');

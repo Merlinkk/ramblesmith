@@ -10,6 +10,7 @@ import { words } from '../forge/checks.js';
 import { goodZone } from './orders.js';
 import { reading } from './reading.js';
 import { sharing } from './sharing.js';
+import { analytics } from './analytics.js';
 
 const WEB = process.env.WEB_DIR ? resolve(process.env.WEB_DIR) : fileURLToPath(new URL('../web/', import.meta.url)), // the live site sets WEB_DIR to dist, which npm run build makes
   KINDS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.vtt': 'text/vtt; charset=utf-8' };
@@ -19,7 +20,7 @@ const GUESSES = 20, GUESSED = 1000; // tries at a ticket's three words: an hour 
 const ORDERS = 3, LONG = 20_000; // orders a day for one visitor, and letters in a ramble (ten minutes of talking is about nine thousand)
 
 /** `shelf` is the folder of stories that come with the site. `deskKey` opens the page where stories can be taken off the shelf. */
-export function shop({ hear, orders, shelf, deskKey, log = console, now = Date.now }) {
+export function shop({ hear, orders, shelf, deskKey, stats, log = console, now = Date.now }) {
   const shared = orders && sharing({ orders, ours: shelf, key: deskKey, now });
   const heard = new Map(), placed = new Map(), guesses = new Map(); let day = '', today = 0, tried = 0;
   const takes = req => /\bbr\b/.test(req.headers['accept-encoding'] ?? '');
@@ -33,7 +34,7 @@ export function shop({ hear, orders, shelf, deskKey, log = console, now = Date.n
   async function transcribe(req, res) {
     if (!hear) return say(res, 503, { error: 'His ears aren’t connected.' }); const type = req.headers['content-type'] ?? ''; if (!/^(audio|video)\//.test(type)) return say(res, 415, { error: 'That isn’t a recording.' });
     newDay(); if (today >= EVERYONE || !may(heard, visitor(req), EACH)) return say(res, 429, { error: 'He’s heard enough for now.' }); today++; const sound = await body(req, res, SOUND); if (!sound) return; if (!sound.length) return say(res, 400, { error: 'There’s nothing in it.' });
-    try { const { parts, seconds } = await hear(sound, type); log.info(`heard ${Math.round(seconds)}s`); say(res, 200, { parts }); } catch (e) { log.error(e.message); say(res, 502, { error: 'He couldn’t make it out.' }); }
+    try { const { parts, seconds } = await hear(sound, type); req.stats?.record('transcribed', Math.round(seconds || 0)); log.info(`heard ${Math.round(seconds)}s`); say(res, 200, { parts }); } catch (e) { log.error(e.message); say(res, 502, { error: 'He couldn’t make it out.' }); }
   }
 
   /** The smith reads these errors out loud, so they're in his words. */
@@ -59,8 +60,13 @@ export function shop({ hear, orders, shelf, deskKey, log = console, now = Date.n
     const done = ask?.back === true ? shared.takeBack(ask.id) : shared.put(ask?.id, ask?.ramble); if (!done) return say(res, 409, { error: 'That one can’t go on the shelf.' }); log.info(ask.back === true ? 'a story was taken off the shelf' : 'a story went on the shelf'); say(res, 200, { share: ask.back === true ? null : { state: done.state, name: done.name } });
   }
   /** Where stories that shouldn't be on the shelf are taken off it. */
-  async function desk(req, res) {
+  async function desk(req, res, metrics = false) {
     newDay(); const who = `desk ${visitor(req)}`; if (!shared.opens(req.headers['x-desk-key'])) return may(guesses, who, GUESSES) ? say(res, 403, { error: 'That key doesn’t fit.' }) : say(res, 429, { error: 'Stop guessing. Try again in an hour.' });
+    if (metrics) {
+      if (!stats) return say(res, 503, { error: 'Analytics unavailable' });
+      const all = orders.all();
+      return say(res, 200, { ...stats.report(), orders: all.length, completed: all.filter(o => o.state === 'ready').length });
+    }
     if (req.method !== 'POST') return say(res, 200, shared.desk()); const sent = await body(req, res, 2000); if (!sent) return; let ask; try { ask = JSON.parse(sent); } catch { return say(res, 400, { error: 'I can’t read that.' }); }
     return shared.remove(ask?.number, ask?.at) ? say(res, 200, { share: 'no' }) : say(res, 409, { error: 'It changed while you were reading. Load the page again.' });
   }
@@ -86,6 +92,16 @@ export function shop({ hear, orders, shelf, deskKey, log = console, now = Date.n
 
   async function answer(req, res) {
     let path, asked; try { const url = new URL(req.url, 'http://x'); path = decodeURIComponent(url.pathname); asked = url.searchParams; } catch { return say(res, 400, { error: 'Bad address.' }); }
+    if (path === '/api/desk/stats' && req.method === 'GET') return desk(req, res, true);
+    req.stats = stats?.observe(req, res, path);
+    if (path === '/api/activity' && req.method === 'POST' && ours(req)) {
+      const sent = await body(req, res, 128);
+      if (!sent) return;
+      let data;
+      try { data = JSON.parse(sent); } catch { return say(res, 400, {}); }
+      req.stats?.action(data?.event, data?.seconds);
+      res.writeHead(204); return res.end();
+    }
     if (req.method === 'POST') { if (!ours(req)) return say(res, 403, { error: 'Only from this page.' }); return path === '/api/transcribe' ? transcribe(req, res) : path === '/api/orders' ? order(req, res) : path === '/api/find' ? lost(req, res) : path === '/api/share' ? share(req, res) : path === '/api/desk' ? desk(req, res) : say(res, 404, { error: 'Nothing here.' }); }
     if (!['GET', 'HEAD'].includes(req.method)) return say(res, 405, { error: 'No.' }); const [, kind, name] = path.match(/^\/api\/(orders|shelf)\/([\w-]+)$/) ?? []; if (kind) return look(res, kind, name, asked.has('brief')); return path === '/api/counter' ? counter(res, asked.get('zone')) : path === '/api/shelf' ? say(res, 200, shared.list()) : path === '/api/desk' ? desk(req, res) : page(req, res, path);
   }
@@ -95,7 +111,9 @@ export function shop({ hear, orders, shelf, deskKey, log = console, now = Date.n
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { brain, DATA, deskKey, listener, SHELF } = await import('./wiring.js'), { orderBook } = await import('./orders.js'), { shift } = await import('./shift.js'), { HOST = '127.0.0.1', PORT = 4780, SHIFT } = process.env, orders = orderBook(DATA), hear = await listener();
   if (!hear) console.error('No ears: set DEEPGRAM_KEY, or DEEPGRAM_URL on a Sprite. People can still type.');
-  shop({ hear, orders, shelf: SHELF, deskKey: await deskKey() }).listen(+PORT, HOST, () => console.log(`He's listening at http://${HOST === '127.0.0.1' ? 'localhost' : HOST}:${PORT}`));
+  let stats;
+  try { stats = analytics(join(DATA, 'analytics.sqlite')); } catch (e) { console.warn('Analytics unavailable', e.code); }
+  shop({ hear, orders, shelf: SHELF, deskKey: await deskKey(), stats }).listen(+PORT, HOST, () => console.log(`He's listening at http://${HOST === '127.0.0.1' ? 'localhost' : HOST}:${PORT}`));
   // On a laptop the server works the night shift itself. A Sprite sleeps between visitors, so there an automation does it, with SHIFT=off here.
   if (SHIFT !== 'off') { const ask = await brain(), look = async () => { if (orders.waiting().length) await shift({ orders, ask }).catch(e => console.error(e.message)); setTimeout(look, 60_000); }; look(); }
 }

@@ -59,3 +59,17 @@
 .desk-page form { display:flex; align-items:flex-end; gap:12px; margin-top:26px; } .desk-page label { flex:1; } .desk-page input { display:block; width:100%; height:52px; margin-top:8px; padding:0 16px; border:1px solid #ffffff33; border-radius:12px; background:#0b0f1c; color:var(--ink); font:inherit; }
 .desk-page article { margin-top:26px; padding:28px 32px; background:var(--paper); color:#33190f; } .desk-page h3 { margin:0 0 8px; color:var(--brown); font:400 31.579px/1.1 var(--pixel); } .desk-page .blurb { text-align:left; font-family:Georgia,serif; font-size:19px; } .desk-page .meta { text-align:left; } .desk-page details { margin-top:16px; } .desk-page summary { width:fit-content; color:#a83c18; font-weight:500; cursor:pointer; }
 .desk-page .text { max-height:60vh; margin-top:12px; padding:4px 18px; overflow:auto; background:#fffaf0; font:400 17px/1.6 Georgia,serif; white-space:pre-wrap; } .desk-page .text p { margin:1em 0; } .desk-page .row { justify-content:flex-start; margin-top:22px; } .desk-page article .main { display:grid; place-items:center; background:#a83c18; color:var(--paper); text-decoration:none; } .desk-page article .main:hover { background:#d4501c; } .desk-page article .quiet { color:#8a5a3a; } .desk-page .oops:not(:empty) { margin-top:12px; color:#a83c18; }
+#stats { margin:32px 0; text-align:left; font:15px/1.5 system-ui,sans-serif; }
+#stats h2 { margin:28px 0 12px; font:normal 26px var(--pixel); }
+#stats button { float:right; }
+#stats p { margin:12px 0; color:#cec9c0; text-align:left; font:inherit; }
+#stats .metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+#stats .metrics div { padding:12px; background:#ffffff0e; border:1px solid #ffffff22; border-radius:10px; }
+#stats strong { display:block; color:#ffc481; font:38px var(--pixel); }
+#stats .bars { display:flex; gap:4px; align-items:end; overflow:auto; }
+#stats .bars div { flex:1; min-width:18px; text-align:center; font:12px monospace; }
+#stats .bars i { display:block; margin:5px 0; background:#ed9252; border-radius:3px 3px 0 0; }
+#stats .scroll { overflow:auto; max-height:380px; }
+#stats table { width:100%; white-space:nowrap; border-collapse:collapse; font-size:14px; }
+#stats td,#stats th { padding:9px 8px; border-bottom:1px solid #ffffff20; }
+#stats th { position:sticky; top:0; background:#1c1b24; color:#ffc481; }

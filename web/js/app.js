@@ -1,5 +1,6 @@
 // Runs the page: the recorder, the transcript, the ticket, and what the smith and the Foreman make of it all.
 import './glide.js';
+import { activity } from './activity.js';
 import { headline } from './headline.js';
 import { clamp, noise, sheet } from './pixels.js';
 import { openLibrary, shelfOf } from './library.js';
@@ -45,6 +46,7 @@ const tape = $('.tape'), ink = tape.getContext('2d'), timer = $('time'), nudge =
 async function microphone() {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }), sound = new AudioContext(), ear = sound.createAnalyser(); ear.fftSize = 1024; sound.createMediaStreamSource(stream).connect(ear);
   const samples = new Float32Array(ear.fftSize), pieces = [], recorder = new MediaRecorder(stream); recorder.ondataavailable = e => e.data.size && pieces.push(e.data); recorder.start(1000);
+  activity('record');
   return { level() { ear.getFloatTimeDomainData(samples); let sum = 0; for (const v of samples) sum += v * v; return clamp(Math.sqrt(sum / samples.length) * 7); }, async stop() { await new Promise(done => { recorder.onstop = done; recorder.stop(); }); stream.getTracks().forEach(track => track.stop()); sound.close(); return new Blob(pieces, { type: recorder.mimeType }); } };
 }
 const pretend = () => { const from = clock(); return { level() { const t = clock() - from, phrase = Math.sin(t * .9) + Math.sin(t * 2.3) * .6; return phrase < -.35 ? .02 : clamp((.35 + noise(Math.floor(t * 9)) * .65) * (.6 + .4 * Math.sin(t * 13))); }, stop: async () => null }; };

@@ -101,6 +101,12 @@ Then open http://localhost:4780. To let him hear and write, put a Deepgram key i
 - `shelf/`: the stories anyone can read. *Under-Tens Go Free* was a trial run where Claude played both parts, and its page says so.
 - `samples/`: rambles to test with.
 
+## Visitor analytics
+
+Open the private link in `keys/desk_link.txt` to see traffic and activity. Keep the link secret. The server stores 90 days of events in `DATA_DIR/analytics.sqlite` and keeps cumulative page and cookie counts. A first-party cookie distinguishes browsers for 90 days. Do Not Track and Global Privacy Control disable visitor tracking. The dashboard can still count service errors and order or transcription totals without a visitor ID.
+
+Events contain a hashed browser ID, UTC timestamp, broad browser and device categories, selected referral sites and activity labels. Analytics excludes raw IPs, ticket links, recordings and story text. Returning browsers visited on distinct UTC days. Reading time measures page visibility. The service records up to 300 events per minute and skips common bots. An external monitor is needed to measure downtime while the server is offline.
+
 ## Credits
 
 Smooth scrolling is [Lenis](https://github.com/darkroomengineering/lenis) (MIT). The origin story plays in [Video.js](https://videojs.org) (Apache 2.0), and its voices are Deepgram's. The film itself isn't in this repository, so [watch it on the site](https://ramblesmith-car3r.sprites.app/#origin). The fonts are [Geist and Geist Pixel](https://vercel.com/font) (Open Font License).

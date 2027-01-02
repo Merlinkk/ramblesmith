@@ -39,10 +39,18 @@ KEYS=/home/sprite/keys.env
 echo "Keys are in place."
 
 echo "Switching over..."
+# A waiting flock retains its working directory. Stop it before moving the app.
+if "$FLY" sprites services status -s "$SPRITE" web-standby >/dev/null 2>&1; then
+  "$FLY" sprites services stop -s "$SPRITE" web-standby
+fi
 "$FLY" sprites exec -s "$SPRITE" -- sh -c "rm -rf $APP.old; [ ! -d $APP ] || mv $APP $APP.old; mv $APP.new $APP"
-"$FLY" sprites services register -s "$SPRITE" http --port 8080 --cwd "$APP" --description "The pages, the ears and the order book" -e HOST=0.0.0.0 -e PORT=8080 -e SHIFT=off -e "WEB_DIR=$APP/dist" -e "DATA_DIR=$DATA" -e "KEYS_FILE=$KEYS" -e "DEEPGRAM_URL=$DEEPGRAM" -- node server/server.js
-# Registering the same service again leaves the old server running, so it has to be told to start afresh.
-"$FLY" sprites services restart -s "$SPRITE" http
+# Only one process can serve orders. The other waits until the owner exits.
+register_web() {
+  "$FLY" sprites services register -s "$SPRITE" "$@" --restart always --state running --cwd "$APP" -e HOST=0.0.0.0 -e PORT=8080 -e SHIFT=off -e "WEB_DIR=$APP/dist" -e "DATA_DIR=$DATA" -e "KEYS_FILE=$KEYS" -e "DEEPGRAM_URL=$DEEPGRAM" -- flock -F /home/sprite/web.lock node server/server.js
+  "$FLY" sprites services restart -s "$SPRITE" "$1"
+}
+register_web http --port 8080
+register_web web-standby
 # Every half hour he looks at the order book. With nothing due he goes straight back to sleep.
 "$FLY" sprites automations create -s "$SPRITE" night-shift --cron '7,37 * * * *' --timeout 3h --after sleep_if_woken --exec -- env "DATA_DIR=$DATA" "KEYS_FILE=$KEYS" "GEMINI_URL=$GEMINI" "OPENROUTER_URL=$OPENROUTER" node "$APP/server/shift.js"
 echo "Done. Only people signed in to your Fly.io account can open it until you make it public:"
